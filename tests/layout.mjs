@@ -84,6 +84,20 @@ try{
     await page.locator('.card-selector').waitFor();
     if(rasterTicketAvailable){await page.waitForFunction(()=>document.body.classList.contains('has-raster-ticket'));assert.match(await page.locator('.ticket').evaluate(el=>getComputedStyle(el,'::before').borderImageSource),/biotombola-ticket\.webp/);assert.equal(await page.locator('.ticket-grid .cell').count(),27);}
     await check(page,'player-cards-'+w+'x'+h,['.ticket','.ticket-grid','.card-selector','.player-nav','.playerball']);
+    await page.locator('#manual').click();
+    assert.equal(await page.locator('#manual').getAttribute('aria-pressed'),'true');
+    assert.match(await page.locator('.ticket-status').innerText(),/tutto in ordine/);
+    const marked=page.locator('[data-mark="0:4"]');
+    assert.equal(await marked.getAttribute('aria-pressed'),'true');
+    await marked.click();
+    assert.equal(await page.locator('[data-mark="0:4"]').getAttribute('aria-pressed'),'false');
+    assert.match(await page.locator('.ticket-status').innerText(),/1 da segnare/);
+    assert.equal(await page.locator('.card-choice.needs-mark').count(),1);
+    assert.equal(await page.locator('[data-mark="0:86"]').isDisabled(),true);
+    await page.locator('[data-mark="0:4"]').click();
+    assert.match(await page.locator('.ticket-status').innerText(),/tutto in ordine/);
+    await check(page,'player-manual-'+w+'x'+h,['.ticket','.ticket-grid','.card-controls','.player-nav']);
+    await page.locator('#manual').click();
     await page.locator('[data-card="2"]').click();
     assert.equal(await page.locator('.ticket').count(),1);
     assert.equal(await page.locator('[data-card="2"]').getAttribute('aria-pressed'),'true');
