@@ -8,7 +8,7 @@ const server = createServer(async (req,res)=>{
   try {
     const path = resolve(root, '.' + new URL(req.url,'http://localhost').pathname.replace(/\/$/,'/index.html'));
     if(!path.startsWith(root+'/')){res.writeHead(403);return res.end();}
-    const types={'.html':'text/html; charset=utf-8','.svg':'image/svg+xml','.js':'text/javascript','.webmanifest':'application/manifest+json'};
+    const types={'.html':'text/html; charset=utf-8','.svg':'image/svg+xml','.js':'text/javascript','.webmanifest':'application/manifest+json','.webp':'image/webp'};
     res.writeHead(200,{'Content-Type':types[extname(path)]||'application/octet-stream'});
     res.end(await readFile(path));
   } catch {res.writeHead(404);res.end();}
@@ -39,6 +39,7 @@ try{
     await page.route('https://cdn.jsdelivr.net/**',route=>route.abort());
     page.on('dialog',d=>d.accept());
     await page.goto(base);
+    await page.waitForFunction(()=>{const img=document.querySelector('.hero-print');return img?.complete&&img.naturalWidth>0&&img.currentSrc.endsWith('/biotombola-hero.webp')});
     await check(page,'home-'+w+'x'+h,['#joinForm','.launch-cta','.launch-nav']);
     await page.locator('#showRules').click();
     assert.equal(await page.locator('.help-dialog').isVisible(),true);
