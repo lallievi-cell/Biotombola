@@ -53,7 +53,10 @@ try{
     assert.match(await page.locator('.home-join .launch-cta').evaluate(el=>getComputedStyle(el,'::before').borderImageSource),/ui-primary\.webp/);
     assert.match(await page.locator('#name').evaluate(el=>getComputedStyle(el).borderImageSource),/ui-input\.webp/);
     await page.locator('#name').fill('Collega');assert.equal(await page.locator('#name').inputValue(),'Collega');await page.locator('#name').fill('');
-    await check(page,'home-'+w+'x'+h,['#joinForm','.launch-cta','.launch-nav','.launch-poster h1']);
+    await page.waitForFunction(()=>document.body.classList.contains('has-brand-plaque')&&document.body.classList.contains('has-raster-ticket'));
+    assert.equal(await page.locator('.poster-logo').isVisible(),true);
+    assert.match(await page.locator('.launch-form-frame').evaluate(el=>getComputedStyle(el,'::before').borderImageSource),/biotombola-ticket\.webp/);
+    await check(page,'home-'+w+'x'+h,['#joinForm','.launch-cta','.launch-nav','.launch-poster h1','.launch-form-frame','#showRules','#showIndex']);
     const poster=await page.locator('.launch-poster').boundingBox(),art=await page.locator('.hero-print').boundingBox();
     assert.ok(art.width>=poster.width-1&&art.height>=poster.height-1,'full-bleed key art');
     await page.locator('#showRules').click();
