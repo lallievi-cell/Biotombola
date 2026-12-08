@@ -48,7 +48,7 @@ try{
     await page.evaluate(()=>document.fonts.ready);
     assert.equal(await page.evaluate(()=>[...document.fonts].some(f=>f.family.includes('Source Sans 3')&&f.status==='loaded')),true);
     await page.waitForFunction(()=>{const img=document.querySelector('.hero-print');return img?.complete&&img.naturalWidth>0&&img.currentSrc.endsWith('/biotombola-hero.webp')});
-    if(rasterButtonAvailable){await page.waitForFunction(()=>document.body.classList.contains('has-raster-button'));assert.match(await page.locator('.home-join .launch-cta').evaluate(el=>getComputedStyle(el,'::before').borderImageSource),/biotombola-button\.webp/);}
+    if(rasterButtonAvailable){await page.waitForFunction(()=>document.body.classList.contains('has-raster-button'));assert.equal(await page.locator('.home-join .launch-cta').evaluate(el=>getComputedStyle(el,'::before').display),'none');}
     await check(page,'home-'+w+'x'+h,['#joinForm','.launch-cta','.launch-nav']);
     await page.locator('#showRules').click();
     assert.equal(await page.locator('.help-dialog').isVisible(),true);
@@ -64,6 +64,7 @@ try{
     await check(page,'host-lobby-'+w+'x'+h,w<=720?['#start','.invite','#cardCount']:['#start','.people-panel','#hostcard']);
     if(w<=720){await page.locator('[data-nav="host:people"]').click();await check(page,'host-people-'+w+'x'+h,['#start','.people-panel','#hostcard']);await page.locator('[data-nav="host:room"]').click();}
     await page.locator('#start').click();
+    if(rasterButtonAvailable)assert.match(await page.locator('#draw').evaluate(el=>getComputedStyle(el,'::before').borderImageSource),/biotombola-button\.webp/);
     await check(page,'host-live-'+w+'x'+h,['#draw','.draw-panel',...(w>=900?['.number-panel','.award-panel']:['.live-host-nav'])]);
     assert.match(await page.locator('.next-award-strip').innerText(),/PROSSIMO PREMIO/);
     assert.match(await page.locator('.next-award-strip strong').innerText(),/Ambo/);
@@ -103,6 +104,7 @@ try{
     await page.locator('.card-selector').waitFor();
     if(rasterTicketAvailable){await page.waitForFunction(()=>document.body.classList.contains('has-raster-ticket'));assert.match(await page.locator('.ticket').evaluate(el=>getComputedStyle(el,'::before').borderImageSource),/biotombola-ticket\.webp/);assert.equal(await page.locator('.ticket-grid .cell').count(),27);}
     await check(page,'player-cards-'+w+'x'+h,['.ticket','.ticket-grid','.card-selector','.player-nav','.playerball']);
+    if(w===390&&h===844)assert.ok(await page.locator('.ticket-grid .cell').first().evaluate(el=>el.getBoundingClientRect().height)>=42,'larger mobile touch targets');
     await page.locator('#manual').click();
     assert.equal(await page.locator('#manual').getAttribute('aria-pressed'),'true');
     assert.match(await page.locator('.ticket-status').innerText(),/tutto in ordine/);
