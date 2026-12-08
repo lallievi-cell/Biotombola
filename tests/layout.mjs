@@ -59,7 +59,12 @@ try{
     assert.equal(await page.locator('.index-entry:visible').count(),1);
     assert.equal(await page.locator('.index-entry:visible b').innerText(),'37');
     await page.locator('#indexQuery').fill('BIOREATTORE');
+    assert.equal(await page.locator('.index-entry:visible').count(),2);
+    await page.locator('#indexQuery').fill('vettori virali');
+    assert.equal(await page.locator('.index-entry:visible').count(),2);
+    await page.locator('#indexQuery').fill('50 L bioreattore');
     assert.equal(await page.locator('.index-entry:visible').count(),1);
+    assert.equal(await page.locator('.index-entry:visible b').innerText(),'50');
     await page.locator('#indexQuery').fill('zzzz');
     assert.equal(await page.locator('#indexEmpty').isVisible(),true);
     await page.locator('#indexQuery').fill('');
@@ -111,6 +116,10 @@ try{
       window.Peer=class extends E{constructor(){super();this.id='fixture';setTimeout(()=>this.emit('open',this.id),0)}connect(){const c=new E();c.open=true;c.send=m=>{if(m.type==='join')setTimeout(()=>c.emit('data',snapshot),0)};c.close=()=>{};setTimeout(()=>c.emit('open'),0);window.__testConnection=c;window.__testSnapshot=snapshot;return c}destroy(){}};
     },{cards});
     await page.goto(base+'?room=ABCDEFGH');
+    assert.equal(await page.locator('#code').getAttribute('type'),'hidden');
+    assert.equal(await page.locator('#code').inputValue(),'ABCDEFGH');
+    assert.equal(await page.locator('.invite-confirm strong').innerText(),'ABCDEFGH');
+    await check(page,'join-invite-'+w+'x'+h,['#name','.invite-confirm','.launch-cta','.host-return']);
     await page.locator('#name').fill('Collega di laboratorio');
     await page.locator('#joinForm button[type=submit]').click();
     await page.locator('.card-selector').waitFor();
