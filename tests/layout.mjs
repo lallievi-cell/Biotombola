@@ -49,7 +49,10 @@ try{
     assert.equal(await page.evaluate(()=>[...document.fonts].some(f=>f.family.includes('Fraunces')&&f.status==='loaded')),true);
     assert.equal(await page.evaluate(()=>[...document.fonts].some(f=>f.family.includes('Source Sans 3')&&f.status==='loaded')),true);
     await page.waitForFunction(()=>{const img=document.querySelector('.hero-print');return img?.complete&&img.naturalWidth>0&&img.currentSrc.endsWith('/biotombola-hero.webp')});
-    if(rasterButtonAvailable){await page.waitForFunction(()=>document.body.classList.contains('has-raster-button'));assert.equal(await page.locator('.home-join .launch-cta').evaluate(el=>getComputedStyle(el,'::before').display),'none');}
+    await page.waitForFunction(()=>document.body.classList.contains('has-ui-skin'));
+    assert.match(await page.locator('.home-join .launch-cta').evaluate(el=>getComputedStyle(el,'::before').borderImageSource),/ui-primary\.webp/);
+    assert.match(await page.locator('#name').evaluate(el=>getComputedStyle(el).borderImageSource),/ui-input\.webp/);
+    await page.locator('#name').fill('Collega');assert.equal(await page.locator('#name').inputValue(),'Collega');await page.locator('#name').fill('');
     await check(page,'home-'+w+'x'+h,['#joinForm','.launch-cta','.launch-nav','.launch-poster h1']);
     const poster=await page.locator('.launch-poster').boundingBox(),art=await page.locator('.hero-print').boundingBox();
     assert.ok(art.width>=poster.width-1&&art.height>=poster.height-1,'full-bleed key art');
@@ -84,7 +87,8 @@ try{
     await check(page,'host-lobby-'+w+'x'+h,w<=720?['#start','.invite','#cardCount']:['#start','.people-panel','#hostcard']);
     if(w<=720){await page.locator('[data-nav="host:people"]').click();await check(page,'host-people-'+w+'x'+h,['#start','.people-panel','#hostcard']);await page.locator('[data-nav="host:room"]').click();}
     await page.locator('#start').click();
-    if(rasterButtonAvailable)assert.match(await page.locator('#draw').evaluate(el=>getComputedStyle(el,'::before').borderImageSource),/biotombola-button\.webp/);
+    assert.match(await page.locator('#draw').evaluate(el=>getComputedStyle(el,'::before').borderImageSource),/ui-primary\.webp/);
+    assert.match(await page.locator('body').evaluate(el=>getComputedStyle(el).backgroundImage),/ui-table\.webp/);
     await check(page,'host-live-'+w+'x'+h,['#draw','.draw-panel',...(w>=900?['.number-panel','.award-panel']:['.live-host-nav'])]);
     assert.match(await page.locator('.next-award-strip').innerText(),/PROSSIMO PREMIO/);
     assert.match(await page.locator('.next-award-strip strong').innerText(),/Ambo/);
@@ -250,6 +254,8 @@ try{
   await op.reload();
   await op.evaluate(()=>document.fonts.ready);
   assert.equal(await op.evaluate(()=>[...document.fonts].some(f=>f.family.includes('Source Sans 3')&&f.status==='loaded')),true);
+  await op.waitForFunction(()=>document.body.classList.contains('has-ui-skin'));
+  assert.match(await op.locator('#name').evaluate(el=>getComputedStyle(el).borderImageSource),/ui-input\.webp/);
   await op.locator('[data-nav="home:host"]').click();
   await op.locator('#paperGame').click();
   assert.equal(await op.locator('#paperForm').count(),1);
