@@ -840,7 +840,10 @@ body.app-home.has-hd-brand .launch-shell .launch-poster h1.poster-brand{width:mi
 body.app-home.has-hd-brand .launch-shell .launch-poster h1.poster-brand::before{display:none}
 body.app-home.has-hd-brand .launch-shell .launch-poster h1.poster-brand :is(.poster-word,.poster-crest){visibility:hidden}
 body.stage.has-hd-brand .stage-poster-copy h1.stage-brand{width:min(90%,560px);aspect-ratio:3/1;height:auto;background:url('./assets/biotombola-logo-hd.webp') center/contain no-repeat;font-size:inherit;filter:drop-shadow(0 6px 12px #0007)}
-body.stage.has-hd-brand .stage-poster-copy h1.stage-brand span{visibility:hidden}
+body.stage.has-hd-brand .stage-poster-copy h1.stage-brand span{display:none}
+body.app-home.has-hd-brand .launch-shell .launch-poster h1.poster-brand .poster-word{display:none}
+body.has-hd-brand:not(.app-home) .brand-plaque{width:129px;height:43px;max-width:145px}
+@media(max-width:720px){body.has-hd-brand:not(.app-home) .brand-plaque{width:108px;height:36px}}
 @media(max-width:720px){body.app-home.has-hd-brand .launch-shell .launch-poster h1.poster-brand{width:min(85%,330px);margin:7px 0}}
 @media(max-width:720px) and (max-height:700px){body.app-home.has-hd-brand .launch-shell .launch-poster h1.poster-brand{width:min(70%,245px);margin:4px 0}}
 }

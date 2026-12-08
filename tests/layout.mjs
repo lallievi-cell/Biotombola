@@ -54,12 +54,12 @@ try{
     assert.match(await page.locator('#name').evaluate(el=>getComputedStyle(el).borderImageSource),/ui-input\.webp/);
     await page.locator('#name').fill('Collega');assert.equal(await page.locator('#name').inputValue(),'Collega');await page.locator('#name').fill('');
     await page.waitForFunction(()=>document.body.classList.contains('has-brand-plaque')&&document.body.classList.contains('has-raster-ticket'));
-    const hdLoaded=await page.locator('body').evaluate(el=>el.classList.contains('has-hd-brand'));
-    if(!hdLoaded)assert.equal(await page.locator('.poster-brand .poster-word').isVisible(),true);
-    else assert.match(await page.locator('.poster-brand').evaluate(el=>getComputedStyle(el).backgroundImage),/biotombola-logo-hd\.webp/);
+    await page.waitForFunction(()=>document.body.classList.contains('has-hd-brand'));
+    assert.match(await page.locator('.poster-brand').evaluate(el=>getComputedStyle(el).backgroundImage),/biotombola-logo-hd\.webp/);
+    assert.deepEqual(await page.locator('.brand-plaque').evaluate(el=>[el.naturalWidth,el.naturalHeight]),[1200,400]);
     assert.equal(await page.locator('.poster-logo').count(),0,'do not stretch the low-resolution brand bitmap');
     assert.match(await page.locator('.poster-brand .poster-word').evaluate(el=>getComputedStyle(el).fontFamily),/Fraunces/);
-    assert.equal(await page.locator('.poster-brand .poster-word').innerText(),'BioTombola.');
+    assert.equal(await page.locator('.poster-brand .poster-word').textContent(),'BioTombola.');
     assert.match(await page.locator('.launch-form-frame').evaluate(el=>getComputedStyle(el,'::before').borderImageSource),/biotombola-ticket\.webp/);
     await check(page,'home-'+w+'x'+h,['#joinForm','.launch-cta','.launch-nav','.launch-poster h1','.launch-form-frame','#showRules','#showIndex']);
     const poster=await page.locator('.launch-poster').boundingBox(),art=await page.locator('.hero-print').boundingBox();
@@ -155,7 +155,8 @@ try{
     await page.locator('.card-selector').waitFor();
     await page.waitForFunction(()=>document.body.classList.contains('has-nav-art')&&document.body.classList.contains('has-brand-plaque'));
     assert.equal(await page.locator('.brand-plaque').isVisible(),true);
-    assert.ok(await page.locator('.brand-plaque').evaluate(el=>el.naturalWidth>=175));
+    await page.waitForFunction(()=>document.body.classList.contains('has-hd-brand')&&document.querySelector('.brand-plaque').naturalWidth===1200);
+    assert.equal(await page.locator('.brand-plaque').evaluate(el=>el.naturalHeight),400);
     await page.waitForFunction(()=>document.body.classList.contains('has-marker-art')&&document.body.classList.contains('has-raster-ticket'));
     assert.match(await page.locator('.ticket-grid .cell.marked').first().evaluate(el=>getComputedStyle(el).backgroundImage),/ui-marker\.webp/);
     assert.equal(await page.locator('.player-nav .nav-raster:visible').count(),3);
@@ -313,6 +314,8 @@ try{
   await qrPage.goto(base+'?screen=ABCDEFGH');
   await qrPage.waitForFunction(()=>[...document.querySelectorAll('#stageqr canvas,#stageqr img')].some(el=>el.tagName==='CANVAS'?el.width>0:el.complete&&el.naturalWidth>0));
   assert.equal(await qrPage.locator('.stage-join .roomcode').innerText(),'ABCDEFGH');
+  await qrPage.waitForFunction(()=>document.body.classList.contains('has-hd-brand'));
+  assert.match(await qrPage.locator('.stage-brand').evaluate(el=>getComputedStyle(el).backgroundImage),/biotombola-logo-hd\.webp/);
   await check(qrPage,'stage-invite-1280x720',['#stageqr','.stage-join .roomcode','.stage-poster-copy']);
   const poster=await qrPage.locator('.stage-poster-copy').boundingBox(),posterArt=await qrPage.locator('.stage-poster-copy img').boundingBox();
   assert.ok(posterArt.width>=poster.width-2&&posterArt.height>=poster.height-2,'projector invitation full-bleed artwork');
@@ -330,7 +333,8 @@ try{
   await op.reload();
   await op.evaluate(()=>document.fonts.ready);
   assert.equal(await op.evaluate(()=>[...document.fonts].some(f=>f.family.includes('Source Sans 3')&&f.status==='loaded')),true);
-  await op.waitForFunction(()=>document.body.classList.contains('has-ui-skin'));
+  await op.waitForFunction(()=>document.body.classList.contains('has-ui-skin')&&document.body.classList.contains('has-hd-brand'));
+  assert.match(await op.locator('.poster-brand').evaluate(el=>getComputedStyle(el).backgroundImage),/biotombola-logo-hd\.webp/);
   assert.match(await op.locator('#name').evaluate(el=>getComputedStyle(el).borderImageSource),/ui-input\.webp/);
   await op.locator('[data-nav="home:host"]').click();
   await op.locator('#paperGame').click();
