@@ -16,7 +16,10 @@ const server = createServer(async (req,res)=>{
 });
 await new Promise(r=>server.listen(0,'127.0.0.1',r));
 const base='http://127.0.0.1:'+server.address().port+'/';
-const rasterBallAvailable=await readFile(resolve(root,'assets/biotombola-ball.webp')).then(()=>true,()=>false);
+const hasAsset=async name=>readFile(resolve(root,'assets',name)).then(()=>true,()=>false);
+const rasterBallAvailable=await hasAsset('biotombola-ball.webp');
+const rasterButtonAvailable=await hasAsset('biotombola-button.webp');
+const rasterTicketAvailable=await hasAsset('biotombola-ticket.webp');
 const browser=await chromium.launch({headless:true});
 const errors=[];
 async function check(page,label,selectors){
@@ -42,6 +45,7 @@ try{
     page.on('dialog',d=>d.accept());
     await page.goto(base);
     await page.waitForFunction(()=>{const img=document.querySelector('.hero-print');return img?.complete&&img.naturalWidth>0&&img.currentSrc.endsWith('/biotombola-hero.webp')});
+    if(rasterButtonAvailable){await page.waitForFunction(()=>document.body.classList.contains('has-raster-button'));assert.match(await page.locator('.home-join .launch-cta').evaluate(el=>getComputedStyle(el,'::before').borderImageSource),/biotombola-button\.webp/);}
     await check(page,'home-'+w+'x'+h,['#joinForm','.launch-cta','.launch-nav']);
     await page.locator('#showRules').click();
     assert.equal(await page.locator('.help-dialog').isVisible(),true);
@@ -75,6 +79,7 @@ try{
     await page.locator('#name').fill('Collega di laboratorio');
     await page.locator('#joinForm button[type=submit]').click();
     await page.locator('.card-selector').waitFor();
+    if(rasterTicketAvailable){await page.waitForFunction(()=>document.body.classList.contains('has-raster-ticket'));assert.match(await page.locator('.ticket').evaluate(el=>getComputedStyle(el,'::before').borderImageSource),/biotombola-ticket\.webp/);assert.equal(await page.locator('.ticket-grid .cell').count(),27);}
     await check(page,'player-cards-'+w+'x'+h,['.ticket','.ticket-grid','.card-selector','.player-nav','.playerball']);
     await page.locator('[data-card="2"]').click();
     assert.equal(await page.locator('.ticket').count(),1);
