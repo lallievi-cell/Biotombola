@@ -9,9 +9,10 @@ const server = createServer(async (req,res)=>{
     const path = resolve(root, '.' + new URL(req.url,'http://localhost').pathname.replace(/\/$/,'/index.html'));
     if(!path.startsWith(root+'/')){res.writeHead(403);return res.end();}
     const types={'.html':'text/html; charset=utf-8','.svg':'image/svg+xml','.js':'text/javascript','.webmanifest':'application/manifest+json','.webp':'image/webp'};
+    const bytes=await readFile(path);
     res.writeHead(200,{'Content-Type':types[extname(path)]||'application/octet-stream'});
-    res.end(await readFile(path));
-  } catch {res.writeHead(404);res.end();}
+    res.end(bytes);
+  } catch {if(!res.headersSent)res.writeHead(404);res.end();}
 });
 await new Promise(r=>server.listen(0,'127.0.0.1',r));
 const base='http://127.0.0.1:'+server.address().port+'/';
