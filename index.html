@@ -77,6 +77,11 @@ body:not(.stage){background-color:var(--canvas);background-image:linear-gradient
 .launch-shell .launch-poster .hero-print{object-position:72% 61%;object-fit:cover}.stage .stage-poster-copy>img{width:62%;max-height:52%;object-fit:cover;object-position:75% 58%;border-top:1px solid #e9b64f66;border-left:1px solid #e9b64f66}
 @media(min-width:721px){.launch-shell .launch-poster .hero-print{height:45%;border-top:1px solid #e9b64f55}}
 @media(max-width:720px){.launch-shell .launch-poster .hero-print{object-position:83% center}}
+ /* The number is live HTML, the physical token is a single painted raster asset. */
+body.has-raster-ball .ball:not(.empty){background:transparent url('./assets/biotombola-ball.webp') center/contain no-repeat;border:0;box-shadow:none;color:#173b3a;text-shadow:0 1px 0 #fffaf0a0;font-weight:700}
+body.has-raster-ball .ball:not(.empty):before{display:none}
+body.has-raster-ball .ball:not(.empty).new-ball{transform-origin:50% 50%}
+@media print{body.has-raster-ball .ball:not(.empty){background:none;border:1px solid #173b3a}}
 </style><script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js"></script><script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script></head><body><header><div class="brand">BioTombola <small>Christmas edition</small></div><div id="status" role="status">Christmas lunch · 2026</div></header><main id="app"></main><footer>Gioco informale per il pranzo di Natale · non è un’app ufficiale AGC Biologics. Usa un soprannome, non inserire dati aziendali. Il presentatore conserva la partita nel suo browser.</footer><div id="toast" role="status"></div><script>function core(random){
  const names=['Ambo','Terno','Quaterna','Cinquina','Tombola'];
  const rnd=random||function(n){let a=new Uint32Array(1),lim=Math.floor(4294967296/n)*n;do{crypto.getRandomValues(a)}while(a[0]>=lim);return a[0]%n};
@@ -203,5 +208,7 @@ body:not(.stage){background-color:var(--canvas);background-image:linear-gradient
  window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvent=e;if(mode==='home'){if($('name'))joinDraft={name:$('name').value,code:$('code').value};render()}});window.addEventListener('appinstalled',()=>{installEvent=null;if(mode==='home')render()});if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('./sw.js').catch(()=>{});
  window.addEventListener('beforeunload',()=>{if(mode==='host')save()});document.addEventListener('visibilitychange',()=>{if(!document.hidden&&mode==='host')keepAwake();if(!document.hidden&&mode==='player'&&peer?.id&&(!ready||Date.now()-lastContact>27000)){ready=false;connectPlayer()}});
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&helpTab){$('closeHelp')?.click();return}if(mode!=='host'||e.repeat||e.altKey||e.ctrlKey||e.metaKey||e.target?.closest?.('input,textarea,select,button,[contenteditable]'))return;if(e.code==='Space'&&state?.phase==='playing'&&!state.pendingAward&&$('draw')){e.preventDefault();$('draw').click()}});
+ // Load the raster token once. A missing optional asset leaves the original token intact.
+ const rasterToken=new Image();rasterToken.onload=()=>document.body.classList.add('has-raster-ball');rasterToken.src='./assets/biotombola-ball.webp';
  const requested=new URLSearchParams(location.search).get('screen');if(requested&&/^[A-Z2-9]{8}$/.test(requested)){mode='screen';screenKey=requested;window.addEventListener('storage',e=>{if(e.key==='biotombola:screen:'+screenKey)screenRender()})}render();
 })();</script></body></html>
