@@ -56,6 +56,11 @@ try{
     await page.locator('[data-nav="home:host"]').click();
     await check(page,'organize-'+w+'x'+h,['#create','#demo','#paperGame']);
     await page.locator('#demo').click();
+    assert.equal(await page.locator('.person-row.is-ready').count(),3);
+    assert.equal(await page.locator('.person-row.is-away').count(),0);
+    assert.match(await page.locator('.lobby-readiness').innerText(),/3 pronti \/ 3/);
+    assert.equal(await page.locator('#cardCount').isDisabled(),true);
+    assert.equal(await page.locator('.ready-meter>i').evaluate(el=>el.style.width),'100%');
     await check(page,'host-lobby-'+w+'x'+h,w<=720?['#start','.invite','#cardCount']:['#start','.people-panel','#hostcard']);
     if(w<=720){await page.locator('[data-nav="host:people"]').click();await check(page,'host-people-'+w+'x'+h,['#start','.people-panel','#hostcard']);await page.locator('[data-nav="host:room"]').click();}
     await page.locator('#start').click();
