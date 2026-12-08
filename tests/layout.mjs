@@ -28,7 +28,8 @@ async function check(page,label,selectors){
   const overflow=metrics.documentHeight>metrics.v.h+2||metrics.documentWidth>metrics.v.w+2;
   const outside=metrics.items.filter(x=>x.missing||x.width<1||x.height<1||x.x< -1||x.y< -1||x.right>metrics.v.w+1||x.bottom>metrics.v.h+1);
   console.log(label,JSON.stringify(metrics));
-  if(overflow||outside.length){errors.push({label,overflow,outside});await page.screenshot({path:'test-results/'+label+'.png',fullPage:true});}
+  await page.screenshot({path:'test-results/'+label+'.png',fullPage:true});
+  if(overflow||outside.length)errors.push({label,overflow,outside});
 }
 try{
   const {mkdir}=await import('node:fs/promises');await mkdir('test-results',{recursive:true});
@@ -48,6 +49,37 @@ try{
     await page.locator('#start').click();
     await check(page,'host-live-'+w+'x'+h,['#draw','.draw-panel',...(w>=900?['.number-panel','.award-panel']:['.live-host-nav'])]);
     if(w<900){await page.locator('[data-nav="live:numbers"]').click();await check(page,'host-board-'+w+'x'+h,['.number-panel .board','.live-host-nav']);}
+    await page.close();
+  }
+  // Controlled transport fixture: exercise the real player renderer, not real WebRTC.
+  const cards=[
+    [[4,null,24,null,43,null,65,null,86],[null,13,28,34,null,56,null,76,null],[8,17,null,null,48,null,69,79,null]],
+    [[2,12,null,35,null,null,61,72,null],[null,16,23,null,42,52,null,null,83],[9,null,29,39,null,58,null,78,null]],
+    [[1,null,21,null,40,50,null,70,null],[null,14,25,32,null,null,64,null,84],[7,18,null,null,49,59,68,null,null]]
+  ];
+  for(const [w,h] of [[360,640],[390,844],[768,1024],[1366,768]]){
+    const page=await browser.newPage({viewport:{width:w,height:h}});
+    page.on('pageerror',e=>errors.push({screen:'player-'+w+'x'+h,error:e.message}));
+    await page.route('https://cdn.jsdelivr.net/**',route=>route.abort());
+    await page.addInitScript(({cards})=>{
+      const snapshot={type:'state',room:'ABCDEFGH',round:1,phase:'playing',drawn:[2,4,8,13,16,24,28,34,37,43,48,56,65,79],cards,name:'Collega di laboratorio',people:30,bonus:true,prizes:[],awards:[{kind:'Ambo',number:8,at:3,winners:[{name:'Altro collega',cards:[1]}]}]};
+      class E{constructor(){this.handlers={}}on(k,f){(this.handlers[k]??=[]).push(f)}emit(k,v){for(const f of this.handlers[k]||[])f(v)}}
+      window.Peer=class extends E{constructor(){super();this.id='fixture';setTimeout(()=>this.emit('open',this.id),0)}connect(){const c=new E();c.open=true;c.send=m=>{if(m.type==='join')setTimeout(()=>c.emit('data',snapshot),0)};c.close=()=>{};setTimeout(()=>c.emit('open'),0);window.__testConnection=c;return c}destroy(){}};
+    },{cards});
+    await page.goto(base+'?room=ABCDEFGH');
+    await page.locator('#name').fill('Collega di laboratorio');
+    await page.locator('#joinForm button[type=submit]').click();
+    await page.locator('.card-selector').waitFor();
+    await check(page,'player-cards-'+w+'x'+h,['.ticket-grid','.card-selector','.player-nav','.playerball']);
+    await page.locator('[data-card="2"]').click();
+    assert.equal(await page.locator('.ticket').count(),1);
+    assert.equal(await page.locator('[data-card="2"]').getAttribute('aria-pressed'),'true');
+    await page.locator('[data-nav="player:board"]').click();
+    await check(page,'player-board-'+w+'x'+h,['.player-pane[data-player-pane=board] .board','.player-nav']);
+    await page.locator('[data-nav="player:prizes"]').click();
+    await check(page,'player-prizes-'+w+'x'+h,['.player-pane[data-player-pane=prizes] .prizes','.player-nav']);
+    await page.locator('[data-nav="player:cards"]').click();
+    assert.equal(await page.locator('[data-card="2"]').getAttribute('aria-pressed'),'true');
     await page.close();
   }
   // The actual public room screen consumes the same local-storage snapshot as the host.
