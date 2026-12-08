@@ -113,7 +113,7 @@ try{
     await page.addInitScript(({cards})=>{
       const snapshot={type:'state',room:'ABCDEFGH',round:1,phase:'playing',drawn:[2,4,8,13,16,24,28,34,37,43,48,56,65,79],cards,name:'Collega di laboratorio',people:30,bonus:true,prizes:[],awards:[{kind:'Ambo',number:8,at:3,winners:[{name:'Altro collega',cards:[1]}]}]};
       class E{constructor(){this.handlers={}}on(k,f){(this.handlers[k]??=[]).push(f)}emit(k,v){for(const f of this.handlers[k]||[])f(v)}}
-      window.Peer=class extends E{constructor(){super();this.id='fixture';setTimeout(()=>this.emit('open',this.id),0)}connect(){const c=new E();c.open=true;c.send=m=>{if(m.type==='join')setTimeout(()=>c.emit('data',snapshot),0)};c.close=()=>{};setTimeout(()=>c.emit('open'),0);window.__testConnection=c;window.__testSnapshot=snapshot;return c}destroy(){}};
+      window.Peer=class extends E{constructor(){super();this.id='fixture';setTimeout(()=>this.emit('open',this.id),0)}connect(){const c=new E();c.open=true;c.send=m=>{if(m.type==='join'){window.__testJoinToken=m.token;if(!localStorage.getItem('test-hold'))setTimeout(()=>c.emit('data',window.__testSnapshot),0)}if(m.type==='pong')window.__testPong=true};c.close=()=>{c.open=false};setTimeout(()=>c.emit('open'),0);window.__testConnection=c;window.__testSnapshot??=snapshot;return c}destroy(){}};
     },{cards});
     await page.goto(base+'?room=ABCDEFGH');
     assert.equal(await page.locator('#code').getAttribute('type'),'hidden');
@@ -167,6 +167,33 @@ try{
     assert.equal(await page.locator('#toast.show').count(),0);
     await page.locator('[data-nav="player:cards"]').click();
     assert.equal(await page.locator('[data-card="2"]').getAttribute('aria-pressed'),'true');
+    if(w===390&&h===844){
+      const token=await page.evaluate(()=>window.__testJoinToken);
+      const old=await page.evaluate(()=>{window.__testOld=window.__testConnection;const current=JSON.parse(localStorage.getItem('biotombola:snapshot:ABCDEFGH')).data;window.__testSnapshot={...current,drawn:[...current.drawn,84]};window.__testConnection.emit('data',{type:'ping'});return current.drawn.length});
+      assert.equal(await page.evaluate(()=>window.__testPong),true);
+      await page.evaluate(()=>window.__testOld.emit('close'));
+      await page.locator('.connection-note').waitFor();
+      assert.equal(await page.locator('[data-card="2"]').getAttribute('aria-pressed'),'true');
+      await page.waitForFunction(()=>window.__testConnection!==window.__testOld);
+      await page.waitForFunction(()=>!document.querySelector('.connection-note'));
+      assert.equal(await page.locator('.playerball .progress').getAttribute('aria-valuenow'),String(old+1));
+      assert.equal(await page.evaluate(()=>window.__testJoinToken),token);
+      await page.evaluate(()=>{localStorage.setItem('test-hold','1')});
+      await page.reload();
+      await page.locator('#joinForm button[type=submit]').click();
+      await page.locator('.connection-note').waitFor();
+      assert.equal(await page.locator('.ticket-grid .cell').count(),27);
+      assert.equal(await page.locator('.playerball .progress').getAttribute('aria-valuenow'),String(old+1));
+      await check(page,'player-cached-recovery-'+w+'x'+h,['.ticket','.connection-note','.player-nav']);
+      await page.waitForFunction(()=>!!window.__testJoinToken);
+      assert.equal(await page.evaluate(()=>window.__testJoinToken),token);
+      await page.evaluate(()=>{window.__testConnection.emit('data',JSON.parse(localStorage.getItem('biotombola:snapshot:ABCDEFGH')).data)});
+      await page.waitForFunction(()=>!document.querySelector('.connection-note'));
+      await page.evaluate(()=>window.__testConnection.emit('data',{type:'reject',message:'Accesso non disponibile.'}));
+      await page.locator('.waiting').waitFor();
+      assert.equal(await page.evaluate(()=>localStorage.getItem('biotombola:snapshot:ABCDEFGH')),null);
+      assert.equal(await page.locator('.ticket').count(),0);
+    }
     await page.close();
   }
   // The actual public room screen consumes the same local-storage snapshot as the host.
