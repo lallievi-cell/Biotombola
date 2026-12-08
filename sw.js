@@ -1,6 +1,6 @@
-const CACHE='biotombola-shell-2026-02';
+const CACHE='biotombola-shell-2026-03';
 const ROOT=new URL('./',self.registration.scope);
-const assets=['./','index.html','manifest.webmanifest','assets/app-icon.svg','assets/hero-print.svg','assets/finale-print.svg','assets/science-atlas.svg','assets/ui-icons.svg','assets/ink-grid.svg','assets/ticket-stock.svg',...Array.from({length:6},(_,i)=>'assets/prize-'+(i+1)+'.svg')];
+const assets=['./','index.html','manifest.webmanifest','assets/app-icon.svg','assets/hero-print.svg','assets/finale-print.svg','assets/science-atlas.svg','assets/ui-icons.svg','assets/ink-grid.svg','assets/ticket-stock.svg','assets/award-seal.svg',...Array.from({length:6},(_,i)=>'assets/prize-'+(i+1)+'.svg')];
 self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(assets))));
 self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('biotombola-shell-')&&k!==CACHE).map(k=>caches.delete(k))))));
 self.addEventListener('fetch',event=>{
