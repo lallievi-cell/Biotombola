@@ -205,6 +205,17 @@ try{
     assert.equal(await page.locator('.finale-gift').innerText(),'Premio speciale');
     assert.equal(await page.locator('#toast.show').count(),0);
     await check(page,'player-finale-'+w+'x'+h,['.finale','.finale-award','.round-complete-note','.player-pane[data-player-pane="prizes"]','.player-nav']);
+    await page.evaluate(()=>{const p=JSON.parse(localStorage.getItem('biotombola:snapshot:ABCDEFGH')).data;p.awards.at(-1).winners=Array.from({length:80},(_,i)=>({name:i===79?p.name:'Collega_Laboratorio_'+String(i).padStart(3,'0'),cards:[1,2,3]}));window.__testConnection.emit('data',p)});
+    assert.match(await page.locator('.finale-ties').innerText(),/80 vincitori/);
+    const list=page.locator('.winner-details').last();
+    assert.match(await list.locator('summary').innerText(),/80 vincitori/);
+    await list.locator('summary').click();
+    assert.equal(await list.locator('.winner-list-row').count(),80);
+    assert.equal(await list.locator('.winner-list-row.is-you').count(),1);
+    await page.evaluate(()=>window.__testConnection.emit('data',JSON.parse(localStorage.getItem('biotombola:snapshot:ABCDEFGH')).data));
+    assert.equal(await list.getAttribute('open'),'');
+    await list.locator('summary').click();
+    await check(page,'player-finale-ties-'+w+'x'+h,['.finale','.finale-award','.round-complete-note','.player-pane[data-player-pane="prizes"]','.player-nav']);
     await page.locator('[data-nav="player:cards"]').click();
     assert.equal(await page.locator('.finale').isVisible(),false);
     await check(page,'player-final-cards-'+w+'x'+h,['.ticket','.player-nav']);
@@ -268,6 +279,10 @@ try{
     await check(page,'stage-finale-'+w+'x'+h,['.finale','.finale-award','.stage-results']);
     await page.evaluate(()=>window.dispatchEvent(new StorageEvent('storage',{key:'biotombola:screen:ABCDEFGH'})));
     assert.equal(await page.locator('.finale-arrival,.award-sparks').count(),0,'same result must not replay celebration');
+    await page.evaluate(()=>{const k='biotombola:screen:ABCDEFGH',p=JSON.parse(localStorage.getItem(k));p.awards.at(-1).winners=Array.from({length:80},(_,i)=>({name:'Collega_Laboratorio_'+String(i).padStart(3,'0'),cards:[1,2,3]}));localStorage.setItem(k,JSON.stringify(p));window.dispatchEvent(new StorageEvent('storage',{key:k}));});
+    assert.match(await page.locator('.finale-ties').innerText(),/80 vincitori/);
+    assert.match(await page.locator('.stage-results .prize.won').last().innerText(),/altri 79/);
+    await check(page,'stage-finale-ties-'+w+'x'+h,['.finale','.finale-award','.stage-results']);
     await page.emulateMedia({reducedMotion:'reduce'});
     await page.evaluate(()=>{const k='biotombola:screen:ABCDEFGH',p=JSON.parse(localStorage.getItem(k));p.round++;localStorage.setItem(k,JSON.stringify(p));window.dispatchEvent(new StorageEvent('storage',{key:k}));});
     assert.equal(await page.locator('.award-sparks').count(),0);
