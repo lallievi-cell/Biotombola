@@ -1,7 +1,7 @@
-const CACHE='biotombola-shell-2026-07';
+const CACHE='biotombola-shell-2026-08';
 const ROOT=new URL('./',self.registration.scope);
 const assets=['./','index.html','manifest.webmanifest','assets/app-icon.svg','assets/hero-print.svg','assets/biotombola-hero.webp','assets/finale-print.svg','assets/science-atlas.svg','assets/ui-icons.svg','assets/ink-grid.svg','assets/ticket-stock.svg','assets/award-seal.svg',...Array.from({length:6},(_,i)=>'assets/prize-'+(i+1)+'.svg')];
-self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(async cache=>{await cache.addAll(assets);await cache.add('assets/biotombola-ball.webp').catch(()=>{});await cache.add('assets/biotombola-button.webp').catch(()=>{});await cache.add('assets/biotombola-ticket.webp').catch(()=>{});})));
+self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(async cache=>{await cache.addAll(assets);await cache.add('assets/biotombola-ball.webp').catch(()=>{});await cache.add('assets/biotombola-button.webp').catch(()=>{});await cache.add('assets/biotombola-ticket.webp').catch(()=>{});await Promise.all(Array.from({length:6},(_,i)=>cache.add('assets/prize-'+(i+1)+'.webp').catch(()=>{})));})));
 self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('biotombola-shell-')&&k!==CACHE).map(k=>caches.delete(k))))));
 self.addEventListener('fetch',event=>{
   const req=event.request,u=new URL(req.url);
