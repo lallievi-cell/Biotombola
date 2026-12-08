@@ -156,7 +156,14 @@ try{
     assert.equal(await page.locator('.player-nav .nav-raster:visible').count(),3);
     assert.match(await page.locator('.player-nav .nav-raster').first().evaluate(el=>getComputedStyle(el).backgroundImage),/ui-nav-raster\.webp/);
     if(rasterTicketAvailable){await page.waitForFunction(()=>document.body.classList.contains('has-raster-ticket'));assert.match(await page.locator('.ticket').evaluate(el=>getComputedStyle(el,'::before').borderImageSource),/biotombola-ticket\.webp/);assert.equal(await page.locator('.ticket-grid .cell').count(),27);}
-    await check(page,'player-cards-'+w+'x'+h,['.ticket','.ticket-grid','.card-selector','.player-nav','.playerball']);
+    assert.equal(await page.locator('.player-recent .recent-tokens b').count(),4);
+    assert.equal(await page.locator('.player-recent .recent-tokens b.newest').innerText(),'79');
+    assert.match(await page.locator('.player-next-prize').innerText(),/Terno/);
+    await page.locator('.player-next-prize').click();
+    assert.equal(await page.locator('[data-nav="player:prizes"]').getAttribute('aria-pressed'),'true');
+    assert.equal(await page.locator('.player-draw-ribbon').isVisible(),false);
+    await page.locator('[data-nav="player:cards"]').click();
+    await check(page,'player-cards-'+w+'x'+h,['.ticket','.ticket-grid','.card-selector','.player-nav','.playerball','.player-draw-ribbon','.player-next-prize']);
     if(w===390&&h===844)assert.ok(await page.locator('.ticket-grid .cell').first().evaluate(el=>el.getBoundingClientRect().height)>=42,'larger mobile touch targets');
     await page.locator('#manual').click();
     assert.equal(await page.locator('#manual').getAttribute('aria-pressed'),'true');
