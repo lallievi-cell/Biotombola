@@ -130,6 +130,9 @@ try{
     await page.locator('#name').fill('Collega di laboratorio');
     await page.locator('#joinForm button[type=submit]').click();
     await page.locator('.card-selector').waitFor();
+    await page.waitForFunction(()=>document.body.classList.contains('has-nav-art'));
+    assert.equal(await page.locator('.player-nav .nav-raster:visible').count(),3);
+    assert.match(await page.locator('.player-nav .nav-raster').first().evaluate(el=>getComputedStyle(el).backgroundImage),/ui-nav-raster\.webp/);
     if(rasterTicketAvailable){await page.waitForFunction(()=>document.body.classList.contains('has-raster-ticket'));assert.match(await page.locator('.ticket').evaluate(el=>getComputedStyle(el,'::before').borderImageSource),/biotombola-ticket\.webp/);assert.equal(await page.locator('.ticket-grid .cell').count(),27);}
     await check(page,'player-cards-'+w+'x'+h,['.ticket','.ticket-grid','.card-selector','.player-nav','.playerball']);
     if(w===390&&h===844)assert.ok(await page.locator('.ticket-grid .cell').first().evaluate(el=>el.getBoundingClientRect().height)>=42,'larger mobile touch targets');

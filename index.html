@@ -433,6 +433,50 @@ body.has-ui-skin .app-nav-item[aria-pressed=true] .ui-icon{color:#f4dba3}
 @media(max-width:720px){body.app-player,body.app-host{background-image:linear-gradient(#0b2425b8,#0b2425b8),url('./assets/ui-table.webp');background-size:auto 100dvh;background-position:center top}body.has-ui-skin .app-nav-item[aria-pressed=true]::before{border-image-width:7px 10px}body.has-ui-skin .card-choice[aria-pressed=true]::before{border-image-width:7px 10px}}
 @media(prefers-reduced-motion:reduce){body.has-ui-skin :is(.primary,.secondary,.app-nav-item,.card-choice,.stage-launch){transition:none!important}}
 }
+/* Illustrated navigation tokens, extracted from the original raster sheet. */
+.nav-raster{display:none}
+@media screen{
+body.has-nav-art .app-nav-item:has(.nav-raster)>.ui-icon{display:none}
+body.has-nav-art .app-nav-item>.nav-raster{display:block;width:26px;height:26px;flex:0 0 26px;background-image:url('./assets/ui-nav-raster.webp');background-repeat:no-repeat;background-size:104px 26px;filter:drop-shadow(0 1px 1px #0005);opacity:.85}
+body.has-nav-art .app-nav-item>.nav-raster[data-art="0"]{background-position:0 0}
+body.has-nav-art .app-nav-item>.nav-raster[data-art="1"]{background-position:-26px 0}
+body.has-nav-art .app-nav-item>.nav-raster[data-art="2"]{background-position:-52px 0}
+body.has-nav-art .app-nav-item>.nav-raster[data-art="3"]{background-position:-78px 0}
+body.has-nav-art .app-nav-item[aria-pressed=true]>.nav-raster{opacity:1}
+body.has-nav-art .player-nav .app-nav-item{gap:1px;padding:4px 3px;min-height:54px}
+body.has-nav-art .live-host-nav .app-nav-item{gap:5px}
+body.app-player .playerball .draw-copy,body.app-host .draw-panel .draw-copy{min-width:0}
+body.app-player .playerball .draw-copy h2,body.app-host .draw-panel .draw-copy h2{word-break:normal;overflow-wrap:break-word;text-wrap:pretty}
+body.app-player .playerball .science-art,body.app-host .draw-panel .science-art{border:1px solid #d5ba7b66}
+body.app-player .playerball .hint{border-top:1px solid #e9b64f30;padding-top:5px}
+body.app-home .launch-shell .launch-console{background-color:#f4ecd8;background-image:linear-gradient(90deg,#d4bd9230,transparent 6%,transparent 94%,#d4bd921c),url('./assets/ticket-stock.svg')}
+@media(max-width:720px){
+body.live-player .playerball .ball-area,body.live-host .draw-panel .ball-area{gap:9px}
+body.live-player .playerball .science-art,body.live-host .draw-panel .science-art{width:42px;height:42px;flex:0 0 42px;padding:3px}
+body.live-player .playerball .ball,body.live-host .draw-panel .ball{width:76px;height:76px;flex-basis:76px;font-size:42px}
+body.live-player .playerball .draw-copy h2,body.live-host .draw-panel .draw-copy h2{font-size:clamp(18px,5vw,23px);line-height:1.13}
+body.app-home .launch-nav .app-nav-item{padding-inline:10px}
+body.app-home .launch-nav{gap:8px}
+}
+@media(max-width:720px) and (max-height:700px){
+body.live-player .playerball .ball,body.live-host .draw-panel .ball{width:58px;height:58px;flex-basis:58px;font-size:32px}
+body.live-player .playerball .science-art,body.live-host .draw-panel .science-art{width:36px;height:36px;flex-basis:36px}
+body.live-player .playerball .draw-copy h2,body.live-host .draw-panel .draw-copy h2{font-size:18px}
+}
+@media(max-width:720px) and (min-height:790px){
+body.app-home:not(.join-link) .launch-shell{grid-template-rows:clamp(250px,39dvh,350px) minmax(0,1fr)}
+body.app-home .launch-console{padding:18px 22px}
+body.app-home .launch-shell .launch-poster h1{font-size:clamp(52px,14vw,85px)}
+body.live-player .playerball .ball,body.live-host .draw-panel .ball{width:90px;height:90px;flex-basis:90px;font-size:50px}
+body.live-player .playerball .science-art,body.live-host .draw-panel .science-art{width:48px;height:48px;flex-basis:48px}
+body.live-player .playerball .draw-copy h2,body.live-host .draw-panel .draw-copy h2{font-size:23px}
+body.live-player .ticket-grid .cell{height:clamp(54px,8.5dvh,74px);font-size:clamp(24px,6.6vw,32px)}
+body.live-player .card-selector{margin-bottom:14px}
+body.live-host .control-grid .draw-panel{padding:16px}
+body.live-host .draw-panel .draw-cta{min-height:70px;margin-top:12px}
+body.live-host .draw-panel .next-award-strip{margin:12px 0;padding:9px}
+}
+}
 </style><script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js"></script><script src="./assets/qrcode.min.js"></script></head><body><header><div class="brand"><img class="brand-mark" src="./assets/app-icon.svg" width="32" height="32" alt=""><span class="brand-word">Bio<span>Tombola.</span></span><small>EDIZIONE 2026</small></div><div id="status" role="status">Natale 2026</div></header><main id="app"></main><footer>Gioco informale per il pranzo di Natale · non è un’app ufficiale AGC Biologics. Usa un soprannome, non inserire dati aziendali. Il presentatore conserva la partita nel suo browser.</footer><div id="toast" role="status"></div><script>function core(random){
  const names=['Ambo','Terno','Quaterna','Cinquina','Tombola'];
  const rnd=random||function(n){let a=new Uint32Array(1),lim=Math.floor(4294967296/n)*n;do{crypto.getRandomValues(a)}while(a[0]>=lim);return a[0]%n};
@@ -547,7 +591,7 @@ body.has-ui-skin .app-nav-item[aria-pressed=true] .ui-icon{color:#f4dba3}
  function celebrate(a,personal=false){if(!a)return;clearTimeout(toastTimer);const t=$('toast'),w=personal?a.winners.find(w=>w.name===me?.name):null;personal=!!w;t.classList.remove('show','personal-win');t.innerHTML='<div class="toast-medal">'+prizeIcon(prizeIndex(a.kind))+'</div><div class="toast-copy"><div class="toast-kicker">'+(personal?'COMPLIMENTI · HAI VINTO':'PREMIO ASSEGNATO')+'</div><strong>'+esc(a.kind)+(personal?'!':'')+'</strong><span>'+(personal?'Cartella '+esc(w.cards.join(', '))+' · numero '+a.number:esc(a.winners.map(w=>w.name).join(' · ')))+'</span>'+(personal?'<button id="viewAward" class="toast-action" type="button">Vedi il premio →</button>':'')+'</div><button id="dismissAward" class="toast-close" aria-label="Chiudi notifica" type="button">×</button>';if(personal)t.classList.add('personal-win');t.classList.add('show');if(personal)sparkBurst(t.querySelector('.toast-medal'),8);$('dismissAward').onclick=dismissAward;if(personal)$('viewAward').onclick=()=>{playerTab='prizes';dismissAward();render()};toastTimer=setTimeout(dismissAward,personal?12000:5500)}
  function animatePane(group,key){const s=group==='home'?'.home-'+(key==='host'?'host':'join'):group==='player'?'[data-player-pane="'+key+'"]':group==='host'?'[data-host-pane="'+(key==='people'?'room':key)+'"]':'.'+(key==='draw'?'draw':key==='numbers'?'number':'award')+'-panel';root.querySelector(s)?.classList.add('pane-enter')}
  function uiIcon(name){return '<svg class="ui-icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><use href="./assets/ui-icons.svg#'+name+'"></use></svg>'}
- function navButton(group,key,name,icon,active){return '<button type="button" class="app-nav-item" data-nav="'+group+':'+key+'" aria-pressed="'+(active===key)+'">'+uiIcon(icon)+'<span>'+name+'</span></button>'}
+ function navButton(group,key,name,icon,active){const art=group==='player'?({cards:0,prizes:3,board:2})[key]:group==='live'?({draw:1,numbers:2,awards:3})[key]:undefined;return '<button type="button" class="app-nav-item" data-nav="'+group+':'+key+'" aria-pressed="'+(active===key)+'">'+uiIcon(icon)+(art===undefined?'':'<i class="nav-raster" data-art="'+art+'" aria-hidden="true"></i>')+'<span>'+name+'</span></button>'}
  function cardSelector(s){const cards=s.cards||[];if(!cards.length)return '';activeCard=Math.min(activeCard,cards.length-1);const set=new Set(s.drawn);return cards.length>1?'<nav class="card-selector" aria-label="Seleziona cartella">'+cards.map((g,i)=>{const total=g.flat().filter(n=>n&&set.has(n)).length,pending=manual?g.flat().filter(n=>n&&set.has(n)&&!marks.has(i+':'+n)).length:0;return '<button type="button" class="card-choice'+(pending?' needs-mark':'')+'" data-card="'+i+'" aria-pressed="'+(i===activeCard)+'"><span>Cartella '+(i+1)+(pending?'<i class="pending-dot" aria-label="'+pending+' da segnare"></i>':'')+'</span><b>'+total+'/15</b><i class="mini-meter" aria-hidden="true"><i style="width:'+total/15*100+'%"></i></i></button>'}).join('')+'</nav>':''}
  function playerNav(){return '<nav class="player-nav" aria-label="Sezioni giocatore">'+navButton('player','cards','Cartelle','ticket',playerTab)+navButton('player','prizes','Premi'+(me?.awards.some(a=>a.winners.some(w=>w.name===me.name))?' · ✓':''),'trophy',playerTab)+navButton('player','board','Tabellone','layout-grid',playerTab)+'</nav>'}
  function hostToolbar(){return '<div class="toolbar host-toolbar"><button id="stage" class="quiet stage-launch">'+uiIcon('monitor')+'<span>Schermo sala</span><span aria-hidden="true">↗</span></button><button id="hostSettings" class="quiet settings-launch" aria-expanded="'+hostSettingsOpen+'" aria-controls="hostSettingsPanel">'+uiIcon('settings')+'<span>Impostazioni</span></button><section id="hostSettingsPanel" class="host-settings-panel" aria-label="Impostazioni presentatore" '+(hostSettingsOpen?'':'hidden')+'><div class="settings-head"><strong>Impostazioni regia</strong><button class="quiet" id="closeHostSettings" aria-label="Chiudi impostazioni">×</button></div><div class="settings-actions"><button id="voice" class="quiet" aria-pressed="'+voice+'">Voce <b>'+(voice?'Attiva':'Disattiva')+'</b></button><button id="sound" class="quiet" aria-pressed="'+sound+'">Audio <b>'+(sound?'Attivo':'Disattivo')+'</b></button><button id="project" class="quiet">'+(project?'Vista normale':'Vista proiettore')+'</button><button id="full" class="quiet">Schermo intero</button><button id="backup" class="quiet">Salva backup</button></div></section></div>'}
@@ -577,6 +621,7 @@ body.has-ui-skin .app-nav-item[aria-pressed=true] .ui-icon{color:#f4dba3}
  const rasterTicket=new Image();rasterTicket.onload=()=>document.body.classList.add('has-raster-ticket');rasterTicket.src='./assets/biotombola-ticket.webp';
  for(let n=1;n<=6;n++){const image=new Image();image.onload=()=>{rasterPrizes.add(n);document.querySelectorAll('img[data-prize-art="'+n+'"]').forEach(el=>{el.src=image.src})};image.src='./assets/prize-'+n+'.webp';}
  const scienceAssets=['reactor','liquid','monitor','quality','assay','team','culture','filter','report','cell','dna','vector','coffee','release'];for(const k of scienceAssets){const image=new Image();image.onload=()=>{rasterScience.add(k);document.querySelectorAll('svg[data-science="'+k+'"]').forEach(el=>{const img=document.createElement('img');img.className='science-art science-raster';img.dataset.science=k;img.src=image.src;img.width=112;img.height=112;img.alt='';el.replaceWith(img)})};image.src='./assets/science-'+k+'.webp'}
+ const navArt=new Image();navArt.onload=()=>document.body.classList.add('has-nav-art');navArt.src='./assets/ui-nav-raster.webp';
  const uiSkins=['ui-primary','ui-secondary','ui-input'];Promise.all(uiSkins.map(k=>new Promise((resolve,reject)=>{const img=new Image();img.onload=resolve;img.onerror=reject;img.src='./assets/'+k+'.webp'}))).then(()=>document.body.classList.add('has-ui-skin')).catch(()=>{});
  const requested=new URLSearchParams(location.search).get('screen');if(requested&&/^[A-Z2-9]{8}$/.test(requested)){mode='screen';screenKey=requested;window.addEventListener('storage',e=>{if(e.key==='biotombola:screen:'+screenKey)screenRender()})}render();
 })();</script></body></html>
