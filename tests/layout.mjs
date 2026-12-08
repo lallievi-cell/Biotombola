@@ -20,6 +20,7 @@ const hasAsset=async name=>readFile(resolve(root,'assets',name)).then(()=>true,(
 const rasterBallAvailable=await hasAsset('biotombola-ball.webp');
 const rasterButtonAvailable=await hasAsset('biotombola-button.webp');
 const rasterTicketAvailable=await hasAsset('biotombola-ticket.webp');
+const rasterMedals=await Promise.all(Array.from({length:6},(_,i)=>hasAsset('prize-'+(i+1)+'.webp')));
 const browser=await chromium.launch({headless:true});
 const errors=[];
 async function check(page,label,selectors){
@@ -87,6 +88,7 @@ try{
     await page.locator('[data-nav="player:board"]').click();
     await check(page,'player-board-'+w+'x'+h,['.player-pane[data-player-pane=board] .board','.player-nav']);
     await page.locator('[data-nav="player:prizes"]').click();
+    if(rasterMedals.every(Boolean)){await page.waitForFunction(()=>{const images=[...document.querySelectorAll('.player-pane[data-player-pane=prizes] .prizes img[data-prize-art]')];return images.length===6&&images.every((el,i)=>el.complete&&el.naturalWidth>0&&el.currentSrc.endsWith('/prize-'+(i+1)+'.webp'))});}
     await check(page,'player-prizes-'+w+'x'+h,['.player-pane[data-player-pane=prizes] .prizes','.player-nav']);
     await page.locator('[data-nav="player:cards"]').click();
     assert.equal(await page.locator('[data-card="2"]').getAttribute('aria-pressed'),'true');
@@ -98,6 +100,7 @@ try{
     await page.locator('#toast.personal-win.show').waitFor();
     assert.match(await page.locator('#toast').innerText(),/HAI VINTO/);
     assert.match(await page.locator('#toast').innerText(),/Cartella 3/);
+    if(rasterMedals[1])await page.waitForFunction(()=>{const img=document.querySelector('#toast img[data-prize-art="2"]');return img?.complete&&img.naturalWidth>0&&img.currentSrc.endsWith('/prize-2.webp')});
     await check(page,'player-win-'+w+'x'+h,['#toast','#viewAward','#dismissAward','.player-nav']);
     await page.locator('#viewAward').click();
     assert.equal(await page.locator('.personal-award').isVisible(),true);
@@ -114,6 +117,12 @@ try{
     await page.goto(base+'?screen=ABCDEFGH');
     if(rasterBallAvailable){await page.waitForFunction(()=>document.body.classList.contains('has-raster-ball'));assert.equal(await page.locator('.ball').innerText(),'37');assert.match(await page.locator('.ball').evaluate(el=>getComputedStyle(el).backgroundImage),/biotombola-ball\.webp/);}
     await check(page,'stage-'+w+'x'+h,['.stage-main .ball','.stage-main .board','.stage-side']);
+    await page.evaluate(()=>{
+      const k='biotombola:screen:ABCDEFGH',p=JSON.parse(localStorage.getItem(k));
+      p.phase='finished';p.drawn=Array.from({length:76},(_,i)=>i+1);p.awards=['Ambo','Terno','Quaterna','Cinquina','Tombola'].map((kind,i)=>({kind,number:[8,24,37,56,76][i],at:[8,24,37,56,76][i],winners:[{name:'Collega '+(i+1),cards:[1]}]}));localStorage.setItem(k,JSON.stringify(p));window.dispatchEvent(new StorageEvent('storage',{key:k}));
+    });
+    if(rasterMedals[4])await page.waitForFunction(()=>{const img=document.querySelector('.finale .finale-award');return img?.complete&&img.naturalWidth>0&&img.currentSrc.endsWith('/prize-5.webp')});
+    await check(page,'stage-finale-'+w+'x'+h,['.finale','.finale-award','.stage-results']);
     await page.close();
   }
   // Offline app shell: first load is online, subsequent navigation is cached.
