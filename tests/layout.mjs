@@ -8,7 +8,7 @@ const server = createServer(async (req,res)=>{
   try {
     const path = resolve(root, '.' + new URL(req.url,'http://localhost').pathname.replace(/\/$/,'/index.html'));
     if(!path.startsWith(root+'/')){res.writeHead(403);return res.end();}
-    const types={'.html':'text/html; charset=utf-8','.svg':'image/svg+xml','.js':'text/javascript','.webmanifest':'application/manifest+json','.webp':'image/webp','.woff2':'font/woff2'};
+    const types={'.html':'text/html; charset=utf-8','.svg':'image/svg+xml','.js':'text/javascript','.webmanifest':'application/manifest+json','.webp':'image/webp','.woff2':'font/woff2','.ttf':'font/ttf'};
     const bytes=await readFile(path);
     res.writeHead(200,{'Content-Type':types[extname(path)]||'application/octet-stream'});
     res.end(bytes);
@@ -46,10 +46,13 @@ try{
     page.on('dialog',d=>d.accept());
     await page.goto(base);
     await page.evaluate(()=>document.fonts.ready);
+    assert.equal(await page.evaluate(()=>[...document.fonts].some(f=>f.family.includes('Fraunces')&&f.status==='loaded')),true);
     assert.equal(await page.evaluate(()=>[...document.fonts].some(f=>f.family.includes('Source Sans 3')&&f.status==='loaded')),true);
     await page.waitForFunction(()=>{const img=document.querySelector('.hero-print');return img?.complete&&img.naturalWidth>0&&img.currentSrc.endsWith('/biotombola-hero.webp')});
     if(rasterButtonAvailable){await page.waitForFunction(()=>document.body.classList.contains('has-raster-button'));assert.equal(await page.locator('.home-join .launch-cta').evaluate(el=>getComputedStyle(el,'::before').display),'none');}
-    await check(page,'home-'+w+'x'+h,['#joinForm','.launch-cta','.launch-nav']);
+    await check(page,'home-'+w+'x'+h,['#joinForm','.launch-cta','.launch-nav','.launch-poster h1']);
+    const poster=await page.locator('.launch-poster').boundingBox(),art=await page.locator('.hero-print').boundingBox();
+    assert.ok(art.width>=poster.width-1&&art.height>=poster.height-1,'full-bleed key art');
     await page.locator('#showRules').click();
     assert.equal(await page.locator('.help-dialog').isVisible(),true);
     await page.locator('#closeHelp').click();
