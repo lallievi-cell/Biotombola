@@ -53,6 +53,18 @@ try{
     await page.locator('#showRules').click();
     assert.equal(await page.locator('.help-dialog').isVisible(),true);
     await page.locator('#closeHelp').click();
+    await page.locator('#showIndex').click();
+    assert.equal(await page.locator('.index-entry:visible').count(),90);
+    await page.locator('#indexQuery').fill('37');
+    assert.equal(await page.locator('.index-entry:visible').count(),1);
+    assert.equal(await page.locator('.index-entry:visible b').innerText(),'37');
+    await page.locator('#indexQuery').fill('BIOREATTORE');
+    assert.equal(await page.locator('.index-entry:visible').count(),1);
+    await page.locator('#indexQuery').fill('zzzz');
+    assert.equal(await page.locator('#indexEmpty').isVisible(),true);
+    await page.locator('#indexQuery').fill('');
+    assert.equal(await page.locator('.index-entry:visible').count(),90);
+    await page.locator('#closeHelp').click();
     await page.locator('[data-nav="home:host"]').click();
     await check(page,'organize-'+w+'x'+h,['#create','#demo','#paperGame']);
     await page.locator('#demo').click();
