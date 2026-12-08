@@ -88,7 +88,9 @@ try{
     if(w<=720){await page.locator('[data-nav="host:people"]').click();await check(page,'host-people-'+w+'x'+h,['#start','.people-panel','#hostcard']);await page.locator('[data-nav="host:room"]').click();}
     await page.locator('#start').click();
     assert.match(await page.locator('#draw').evaluate(el=>getComputedStyle(el,'::before').borderImageSource),/ui-primary\.webp/);
-    assert.match(await page.locator('body').evaluate(el=>getComputedStyle(el).backgroundImage),/ui-table\.webp/);
+    assert.match(await page.locator('body').evaluate(el=>getComputedStyle(el).backgroundImage),/ui-table-v2\.webp/);
+    const bgSize=await page.evaluate(async()=>{const image=new Image();image.src='./assets/ui-table-v2.webp';await image.decode();return [image.naturalWidth,image.naturalHeight]});
+    assert.deepEqual(bgSize,[960,540]);
     await check(page,'host-live-'+w+'x'+h,['#draw','.draw-panel',...(w>=900?['.number-panel','.award-panel']:['.live-host-nav'])]);
     assert.match(await page.locator('.next-award-strip').innerText(),/PROSSIMO PREMIO/);
     assert.match(await page.locator('.next-award-strip strong').innerText(),/Ambo/);
@@ -193,6 +195,7 @@ try{
       await page.locator('#joinForm button[type=submit]').click();
       await page.locator('.connection-note').waitFor();
       assert.equal(await page.locator('.ticket-grid .cell').count(),27);
+      assert.equal(await page.locator('.playerball .hint').count(),0,'connection note replaces redundant hint');
       assert.equal(await page.locator('.playerball .progress').getAttribute('aria-valuenow'),String(old+1));
       await check(page,'player-cached-recovery-'+w+'x'+h,['.ticket','.connection-note','.player-nav']);
       await page.waitForFunction(()=>!!window.__testJoinToken);
