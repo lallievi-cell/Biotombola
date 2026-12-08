@@ -82,6 +82,15 @@ body.has-raster-ball .ball:not(.empty){background:transparent url('./assets/biot
 body.has-raster-ball .ball:not(.empty):before{display:none}
 body.has-raster-ball .ball:not(.empty).new-ball{transform-origin:50% 50%}
 @media print{body.has-raster-ball .ball:not(.empty){background:none;border:1px solid #173b3a}}
+ /* The generated plaque is a nine-slice surface. Functional labels remain live. */
+body.has-raster-button :is(.launch-cta,.draw-cta,.lobby-start .primary){position:relative;isolation:isolate;background:transparent;border-color:transparent;box-shadow:none;color:#fffaf0;text-shadow:0 1px 2px #102e2a99}
+body.has-raster-button :is(.launch-cta,.draw-cta,.lobby-start .primary)::before{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;border:solid transparent;border-width:9px 16px;border-image: url('./assets/biotombola-button.webp') 30 55 fill / 9px 16px / 0 stretch;filter:drop-shadow(0 2px 1px #102e2a44)}
+body.has-raster-button .draw-cta::before{filter:drop-shadow(0 2px 1px #102e2a44) hue-rotate(190deg) saturate(.72)}
+body.has-raster-button :is(.launch-cta,.draw-cta,.lobby-start .primary):hover:not(:disabled)::before{filter:brightness(1.13) drop-shadow(0 2px 1px #102e2a44)}
+body.has-raster-button .draw-cta:hover:not(:disabled)::before{filter:hue-rotate(190deg) saturate(.72) brightness(1.12) drop-shadow(0 2px 1px #102e2a44)}
+body.has-raster-button :is(.launch-cta,.draw-cta,.lobby-start .primary):active:not(:disabled){box-shadow:none;transform:translateY(2px)}
+body.has-raster-button :is(.launch-cta,.draw-cta,.lobby-start .primary):disabled{opacity:.55}
+@media print{body.has-raster-button :is(.launch-cta,.draw-cta,.lobby-start .primary)::before{display:none}}
 </style><script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js"></script><script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script></head><body><header><div class="brand">BioTombola <small>Christmas edition</small></div><div id="status" role="status">Christmas lunch · 2026</div></header><main id="app"></main><footer>Gioco informale per il pranzo di Natale · non è un’app ufficiale AGC Biologics. Usa un soprannome, non inserire dati aziendali. Il presentatore conserva la partita nel suo browser.</footer><div id="toast" role="status"></div><script>function core(random){
  const names=['Ambo','Terno','Quaterna','Cinquina','Tombola'];
  const rnd=random||function(n){let a=new Uint32Array(1),lim=Math.floor(4294967296/n)*n;do{crypto.getRandomValues(a)}while(a[0]>=lim);return a[0]%n};
@@ -210,5 +219,6 @@ body.has-raster-ball .ball:not(.empty).new-ball{transform-origin:50% 50%}
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&helpTab){$('closeHelp')?.click();return}if(mode!=='host'||e.repeat||e.altKey||e.ctrlKey||e.metaKey||e.target?.closest?.('input,textarea,select,button,[contenteditable]'))return;if(e.code==='Space'&&state?.phase==='playing'&&!state.pendingAward&&$('draw')){e.preventDefault();$('draw').click()}});
  // Load the raster token once. A missing optional asset leaves the original token intact.
  const rasterToken=new Image();rasterToken.onload=()=>document.body.classList.add('has-raster-ball');rasterToken.src='./assets/biotombola-ball.webp';
+ const rasterButton=new Image();rasterButton.onload=()=>document.body.classList.add('has-raster-button');rasterButton.src='./assets/biotombola-button.webp';
  const requested=new URLSearchParams(location.search).get('screen');if(requested&&/^[A-Z2-9]{8}$/.test(requested)){mode='screen';screenKey=requested;window.addEventListener('storage',e=>{if(e.key==='biotombola:screen:'+screenKey)screenRender()})}render();
 })();</script></body></html>
