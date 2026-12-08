@@ -100,6 +100,8 @@ try{
       window.__testConnection.emit('data',{...snap,drawn:[...snap.drawn,70],awards:[...snap.awards,{kind:'Terno',number:70,at:snap.drawn.length+1,winners:[{name:snap.name,cards:[3]}]}]});
     });
     await page.locator('#toast.personal-win.show').waitFor();
+    assert.equal(await page.locator('#toast .award-sparks i').count(),8);
+    assert.equal(await page.locator('#toast .award-sparks').evaluate(el=>getComputedStyle(el).pointerEvents),'none');
     assert.match(await page.locator('#toast').innerText(),/HAI VINTO/);
     assert.match(await page.locator('#toast').innerText(),/Cartella 3/);
     if(rasterMedals[1])await page.waitForFunction(()=>{const img=document.querySelector('#toast img[data-prize-art="2"]');return img?.complete&&img.naturalWidth>0&&img.currentSrc.endsWith('/prize-2.webp')});
@@ -129,8 +131,16 @@ try{
       const k='biotombola:screen:ABCDEFGH',p=JSON.parse(localStorage.getItem(k));
       p.phase='finished';p.drawn=Array.from({length:76},(_,i)=>i+1);p.awards=['Ambo','Terno','Quaterna','Cinquina','Tombola'].map((kind,i)=>({kind,number:[8,24,37,56,76][i],at:[8,24,37,56,76][i],winners:[{name:'Collega '+(i+1),cards:[1]}]}));localStorage.setItem(k,JSON.stringify(p));window.dispatchEvent(new StorageEvent('storage',{key:k}));
     });
+    assert.equal(await page.locator('.finale.finale-arrival').count(),1);
+    assert.equal(await page.locator('.finale .award-sparks i').count(),22);
     if(rasterMedals[4])await page.waitForFunction(()=>{const img=document.querySelector('.finale .finale-award');return img?.complete&&img.naturalWidth>0&&img.currentSrc.endsWith('/prize-5.webp')});
     await check(page,'stage-finale-'+w+'x'+h,['.finale','.finale-award','.stage-results']);
+    await page.evaluate(()=>window.dispatchEvent(new StorageEvent('storage',{key:'biotombola:screen:ABCDEFGH'})));
+    assert.equal(await page.locator('.finale-arrival,.award-sparks').count(),0,'same result must not replay celebration');
+    await page.emulateMedia({reducedMotion:'reduce'});
+    await page.evaluate(()=>{const k='biotombola:screen:ABCDEFGH',p=JSON.parse(localStorage.getItem(k));p.round++;localStorage.setItem(k,JSON.stringify(p));window.dispatchEvent(new StorageEvent('storage',{key:k}));});
+    assert.equal(await page.locator('.award-sparks').count(),0);
+    assert.equal(await page.locator('.finale-award').evaluate(el=>getComputedStyle(el).animationName),'none');
     await page.close();
   }
   // Offline app shell: first load is online, subsequent navigation is cached.
