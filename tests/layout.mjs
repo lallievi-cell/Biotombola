@@ -133,6 +133,8 @@ try{
     await page.locator('#joinForm button[type=submit]').click();
     await page.locator('.card-selector').waitFor();
     await page.waitForFunction(()=>document.body.classList.contains('has-nav-art'));
+    await page.waitForFunction(()=>document.body.classList.contains('has-marker-art')&&document.body.classList.contains('has-raster-ticket'));
+    assert.match(await page.locator('.ticket-grid .cell.marked').first().evaluate(el=>getComputedStyle(el).backgroundImage),/ui-marker\.webp/);
     assert.equal(await page.locator('.player-nav .nav-raster:visible').count(),3);
     assert.match(await page.locator('.player-nav .nav-raster').first().evaluate(el=>getComputedStyle(el).backgroundImage),/ui-nav-raster\.webp/);
     if(rasterTicketAvailable){await page.waitForFunction(()=>document.body.classList.contains('has-raster-ticket'));assert.match(await page.locator('.ticket').evaluate(el=>getComputedStyle(el,'::before').borderImageSource),/biotombola-ticket\.webp/);assert.equal(await page.locator('.ticket-grid .cell').count(),27);}
@@ -149,6 +151,7 @@ try{
     assert.equal(await page.locator('.card-choice.needs-mark').count(),1);
     assert.equal(await page.locator('[data-mark="0:86"]').isDisabled(),true);
     await page.locator('[data-mark="0:4"]').click();
+    assert.match(await page.locator('[data-mark="0:4"]').evaluate(el=>getComputedStyle(el).backgroundImage),/ui-marker\.webp/);
     assert.match(await page.locator('.ticket-status').innerText(),/tutto in ordine/);
     await check(page,'player-manual-'+w+'x'+h,['.ticket','.ticket-grid','.card-controls','.player-nav']);
     await page.locator('#manual').click();
