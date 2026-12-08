@@ -1,0 +1,14 @@
+const CACHE='biotombola-shell-2026-01';
+const ROOT=new URL('./',self.registration.scope);
+const assets=['./','index.html','manifest.webmanifest','assets/app-icon.svg','assets/hero-print.svg','assets/finale-print.svg','assets/science-atlas.svg','assets/ui-icons.svg',...Array.from({length:5},(_,i)=>'assets/prize-'+(i+1)+'.svg')];
+self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(assets))));
+self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('biotombola-shell-')&&k!==CACHE).map(k=>caches.delete(k))))));
+self.addEventListener('fetch',event=>{
+  const req=event.request,u=new URL(req.url);
+  if(req.method!=='GET'||u.origin!==ROOT.origin||!u.pathname.startsWith(ROOT.pathname))return;
+  if(req.mode==='navigate'){
+    event.respondWith((async()=>{try{const response=await fetch(req);if(response.ok){const cache=await caches.open(CACHE);await cache.put(new URL('index.html',ROOT),response.clone());}return response;}catch{const saved=await caches.match(new URL('index.html',ROOT));return saved||Response.error();}})());return;
+  }
+  if(!u.pathname.startsWith(new URL('assets/',ROOT).pathname))return;
+  event.respondWith((async()=>{try{const response=await fetch(req);if(response.ok){const cache=await caches.open(CACHE);await cache.put(req,response.clone());}return response;}catch{return await caches.match(req)||Response.error();}})());
+});
