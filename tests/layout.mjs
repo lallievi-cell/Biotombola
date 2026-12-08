@@ -60,6 +60,20 @@ try{
     if(w<=720){await page.locator('[data-nav="host:people"]').click();await check(page,'host-people-'+w+'x'+h,['#start','.people-panel','#hostcard']);await page.locator('[data-nav="host:room"]').click();}
     await page.locator('#start').click();
     await check(page,'host-live-'+w+'x'+h,['#draw','.draw-panel',...(w>=900?['.number-panel','.award-panel']:['.live-host-nav'])]);
+    assert.match(await page.locator('.next-award-strip').innerText(),/PROSSIMO PREMIO/);
+    assert.match(await page.locator('.next-award-strip strong').innerText(),/Ambo/);
+    await page.locator('#hostSettings').click();
+    assert.equal(await page.locator('#hostSettings').getAttribute('aria-expanded'),'true');
+    for(const id of ['voice','sound','project','full','backup'])assert.equal(await page.locator('#'+id).isVisible(),true);
+    await check(page,'host-settings-'+w+'x'+h,['#hostSettingsPanel','#closeHostSettings','#backup','#stage']);
+    await page.keyboard.press('Escape');
+    assert.equal(await page.locator('#hostSettingsPanel').isVisible(),false);
+    assert.equal(await page.locator('#hostSettings').getAttribute('aria-expanded'),'false');
+    await page.locator('#draw').click();
+    assert.match(await page.locator('.draw-panel .ball').innerText(),/^([1-9]|[1-8][0-9]|90)$/);
+    assert.equal(await page.locator('.draw-panel .progress').getAttribute('aria-valuenow'),'1');
+    assert.equal(await page.locator('.next-award-strip').isVisible(),true);
+    await check(page,'host-first-draw-'+w+'x'+h,['#draw','.next-award-strip','.draw-panel',...(w>=900?['.number-panel .board']:['.live-host-nav'])]);
     if(w<900){await page.locator('[data-nav="live:numbers"]').click();await check(page,'host-board-'+w+'x'+h,['.number-panel .board','.live-host-nav']);}
     await page.close();
   }
