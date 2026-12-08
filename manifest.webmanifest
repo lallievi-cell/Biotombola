@@ -1,0 +1,20 @@
+{
+  "name": "BioTombola — Christmas Edition",
+  "short_name": "BioTombola",
+  "description": "La tombola di Natale del laboratorio",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#eae5d8",
+  "theme_color": "#173b3a",
+  "lang": "it",
+  "icons": [
+    {
+      "src": "assets/app-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
