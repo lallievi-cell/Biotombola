@@ -1,0 +1,63 @@
+import { chromium } from 'playwright';
+import assert from 'node:assert/strict';
+import { createServer } from 'node:http';
+import { readFile } from 'node:fs/promises';
+import { resolve, extname } from 'node:path';
+const root = process.cwd();
+const server = createServer(async (req,res)=>{
+  try {
+    const path = resolve(root, '.' + new URL(req.url,'http://localhost').pathname.replace(/\/$/,'/index.html'));
+    if(!path.startsWith(root+'/')){res.writeHead(403);return res.end();}
+    const types={'.html':'text/html; charset=utf-8','.svg':'image/svg+xml','.js':'text/javascript'};
+    res.writeHead(200,{'Content-Type':types[extname(path)]||'application/octet-stream'});
+    res.end(await readFile(path));
+  } catch {res.writeHead(404);res.end();}
+});
+await new Promise(r=>server.listen(0,'127.0.0.1',r));
+const base='http://127.0.0.1:'+server.address().port+'/';
+const browser=await chromium.launch({headless:true});
+const errors=[];
+async function check(page,label,selectors){
+  await page.waitForTimeout(100);
+  const metrics=await page.evaluate(selectors=>{
+    const v={w:innerWidth,h:innerHeight};
+    const out={v,documentHeight:document.documentElement.scrollHeight,documentWidth:document.documentElement.scrollWidth,items:[]};
+    for(const s of selectors){const el=document.querySelector(s);if(!el){out.items.push({s,missing:true});continue}const b=el.getBoundingClientRect();out.items.push({s,x:b.x,y:b.y,right:b.right,bottom:b.bottom,width:b.width,height:b.height});}
+    return out;
+  },selectors);
+  const overflow=metrics.documentHeight>metrics.v.h+2||metrics.documentWidth>metrics.v.w+2;
+  const outside=metrics.items.filter(x=>x.missing||x.width<1||x.height<1||x.x< -1||x.y< -1||x.right>metrics.v.w+1||x.bottom>metrics.v.h+1);
+  console.log(label,JSON.stringify(metrics));
+  if(overflow||outside.length){errors.push({label,overflow,outside});await page.screenshot({path:'test-results/'+label+'.png',fullPage:true});}
+}
+try{
+  const {mkdir}=await import('node:fs/promises');await mkdir('test-results',{recursive:true});
+  for(const [w,h] of [[360,640],[390,844],[768,1024],[1366,768],[1920,1080]]){
+    const page=await browser.newPage({viewport:{width:w,height:h}});
+    page.on('pageerror',e=>errors.push({screen:w+'x'+h,error:e.message}));
+    await page.route('https://cdn.jsdelivr.net/**',route=>route.abort());
+    page.on('dialog',d=>d.accept());
+    await page.goto(base);
+    await check(page,'home-'+w+'x'+h,['#joinForm','.launch-cta','.launch-nav']);
+    await page.locator('#showRules').click();
+    assert.equal(await page.locator('.help-dialog').isVisible(),true);
+    await page.locator('#closeHelp').click();
+    await page.locator('[data-nav="home:host"]').click();
+    await check(page,'organize-'+w+'x'+h,['#create','#demo','#paperGame']);
+    await page.locator('#demo').click();
+    await page.locator('#start').click();
+    await check(page,'host-live-'+w+'x'+h,['#draw','.draw-panel',...(w>=900?['.number-panel','.award-panel']:['.live-host-nav'])]);
+    if(w<900){await page.locator('[data-nav="live:numbers"]').click();await check(page,'host-board-'+w+'x'+h,['.number-panel .board','.live-host-nav']);}
+    await page.close();
+  }
+  // The actual public room screen consumes the same local-storage snapshot as the host.
+  for(const [w,h] of [[1280,720],[1920,1080]]){
+    const page=await browser.newPage({viewport:{width:w,height:h}});
+    await page.route('https://cdn.jsdelivr.net/**',route=>route.abort());
+    await page.addInitScript(()=>localStorage.setItem('biotombola:screen:ABCDEFGH',JSON.stringify({room:'ABCDEFGH',round:1,phase:'playing',drawn:[2,4,8,16,24,37],awards:[],people:30,bonus:false,updated:Date.now()})));
+    await page.goto(base+'?screen=ABCDEFGH');
+    await check(page,'stage-'+w+'x'+h,['.stage-main .ball','.stage-main .board','.stage-side']);
+    await page.close();
+  }
+  if(errors.length){console.error(JSON.stringify(errors,null,2));process.exitCode=1;}
+}finally{await browser.close();await new Promise(r=>server.close(r));}
