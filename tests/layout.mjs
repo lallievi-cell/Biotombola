@@ -8,7 +8,7 @@ const server = createServer(async (req,res)=>{
   try {
     const path = resolve(root, '.' + new URL(req.url,'http://localhost').pathname.replace(/\/$/,'/index.html'));
     if(!path.startsWith(root+'/')){res.writeHead(403);return res.end();}
-    const types={'.html':'text/html; charset=utf-8','.svg':'image/svg+xml','.js':'text/javascript'};
+    const types={'.html':'text/html; charset=utf-8','.svg':'image/svg+xml','.js':'text/javascript','.webmanifest':'application/manifest+json'};
     res.writeHead(200,{'Content-Type':types[extname(path)]||'application/octet-stream'});
     res.end(await readFile(path));
   } catch {res.writeHead(404);res.end();}
@@ -46,7 +46,8 @@ try{
     await page.locator('[data-nav="home:host"]').click();
     await check(page,'organize-'+w+'x'+h,['#create','#demo','#paperGame']);
     await page.locator('#demo').click();
-    await check(page,'host-lobby-'+w+'x'+h,['#start','.people-panel','#hostcard']);
+    await check(page,'host-lobby-'+w+'x'+h,w<=720?['#start','.invite','#cardCount']:['#start','.people-panel','#hostcard']);
+    if(w<=720){await page.locator('[data-nav="host:people"]').click();await check(page,'host-people-'+w+'x'+h,['#start','.people-panel','#hostcard']);await page.locator('[data-nav="host:room"]').click();}
     await page.locator('#start').click();
     await check(page,'host-live-'+w+'x'+h,['#draw','.draw-panel',...(w>=900?['.number-panel','.award-panel']:['.live-host-nav'])]);
     if(w<900){await page.locator('[data-nav="live:numbers"]').click();await check(page,'host-board-'+w+'x'+h,['.number-panel .board','.live-host-nav']);}
@@ -92,5 +93,20 @@ try{
     await check(page,'stage-'+w+'x'+h,['.stage-main .ball','.stage-main .board','.stage-side']);
     await page.close();
   }
+  // Offline app shell: first load is online, subsequent navigation is cached.
+  const offline=await browser.newContext({viewport:{width:390,height:844}});
+  const op=await offline.newPage();
+  await op.route('https://cdn.jsdelivr.net/**',route=>route.abort());
+  await op.goto(base);
+  await op.evaluate(()=>navigator.serviceWorker.ready);
+  await op.reload();
+  await op.waitForFunction(()=>!!navigator.serviceWorker.controller);
+  await offline.setOffline(true);
+  await op.reload();
+  await op.locator('[data-nav="home:host"]').click();
+  await op.locator('#paperGame').click();
+  assert.equal(await op.locator('#paperForm').count(),1);
+  console.log('Offline app shell and paper mode: passed');
+  await offline.close();
   if(errors.length){console.error(JSON.stringify(errors,null,2));process.exitCode=1;}
 }finally{await browser.close();await new Promise(r=>server.close(r));}
