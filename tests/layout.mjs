@@ -54,7 +54,10 @@ try{
     assert.match(await page.locator('#name').evaluate(el=>getComputedStyle(el).borderImageSource),/ui-input\.webp/);
     await page.locator('#name').fill('Collega');assert.equal(await page.locator('#name').inputValue(),'Collega');await page.locator('#name').fill('');
     await page.waitForFunction(()=>document.body.classList.contains('has-brand-plaque')&&document.body.classList.contains('has-raster-ticket'));
-    assert.equal(await page.locator('.poster-logo').isVisible(),true);
+    assert.equal(await page.locator('.poster-brand .poster-word').isVisible(),true);
+    assert.equal(await page.locator('.poster-logo').count(),0,'do not stretch the low-resolution brand bitmap');
+    assert.match(await page.locator('.poster-brand .poster-word').evaluate(el=>getComputedStyle(el).fontFamily),/Fraunces/);
+    assert.equal(await page.locator('.poster-brand .poster-word').innerText(),'BioTombola.');
     assert.match(await page.locator('.launch-form-frame').evaluate(el=>getComputedStyle(el,'::before').borderImageSource),/biotombola-ticket\.webp/);
     await check(page,'home-'+w+'x'+h,['#joinForm','.launch-cta','.launch-nav','.launch-poster h1','.launch-form-frame','#showRules','#showIndex']);
     const poster=await page.locator('.launch-poster').boundingBox(),art=await page.locator('.hero-print').boundingBox();
