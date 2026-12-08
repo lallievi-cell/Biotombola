@@ -8,7 +8,7 @@ const server = createServer(async (req,res)=>{
   try {
     const path = resolve(root, '.' + new URL(req.url,'http://localhost').pathname.replace(/\/$/,'/index.html'));
     if(!path.startsWith(root+'/')){res.writeHead(403);return res.end();}
-    const types={'.html':'text/html; charset=utf-8','.svg':'image/svg+xml','.js':'text/javascript','.webmanifest':'application/manifest+json','.webp':'image/webp'};
+    const types={'.html':'text/html; charset=utf-8','.svg':'image/svg+xml','.js':'text/javascript','.webmanifest':'application/manifest+json','.webp':'image/webp','.woff2':'font/woff2'};
     const bytes=await readFile(path);
     res.writeHead(200,{'Content-Type':types[extname(path)]||'application/octet-stream'});
     res.end(bytes);
@@ -45,6 +45,8 @@ try{
     await page.route('https://cdn.jsdelivr.net/**',route=>route.abort());
     page.on('dialog',d=>d.accept());
     await page.goto(base);
+    await page.evaluate(()=>document.fonts.ready);
+    assert.equal(await page.evaluate(()=>[...document.fonts].some(f=>f.family.includes('Source Sans 3')&&f.status==='loaded')),true);
     await page.waitForFunction(()=>{const img=document.querySelector('.hero-print');return img?.complete&&img.naturalWidth>0&&img.currentSrc.endsWith('/biotombola-hero.webp')});
     if(rasterButtonAvailable){await page.waitForFunction(()=>document.body.classList.contains('has-raster-button'));assert.match(await page.locator('.home-join .launch-cta').evaluate(el=>getComputedStyle(el,'::before').borderImageSource),/biotombola-button\.webp/);}
     await check(page,'home-'+w+'x'+h,['#joinForm','.launch-cta','.launch-nav']);
@@ -141,6 +143,8 @@ try{
   await op.waitForFunction(()=>!!navigator.serviceWorker.controller);
   await offline.setOffline(true);
   await op.reload();
+  await op.evaluate(()=>document.fonts.ready);
+  assert.equal(await op.evaluate(()=>[...document.fonts].some(f=>f.family.includes('Source Sans 3')&&f.status==='loaded')),true);
   await op.locator('[data-nav="home:host"]').click();
   await op.locator('#paperGame').click();
   assert.equal(await op.locator('#paperForm').count(),1);
