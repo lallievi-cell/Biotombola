@@ -18,15 +18,15 @@ const base='http://127.0.0.1:'+server.address().port+'/';
 const browser=await chromium.launch({headless:true});
 const errors=[];
 async function check(page,label,selectors){
-  await page.waitForTimeout(100);
+  await page.waitForTimeout(550);
   const metrics=await page.evaluate(selectors=>{
     const v={w:innerWidth,h:innerHeight};
     const out={v,documentHeight:document.documentElement.scrollHeight,documentWidth:document.documentElement.scrollWidth,items:[]};
-    for(const s of selectors){const el=document.querySelector(s);if(!el){out.items.push({s,missing:true});continue}const b=el.getBoundingClientRect();out.items.push({s,x:b.x,y:b.y,right:b.right,bottom:b.bottom,width:b.width,height:b.height});}
+    for(const s of selectors){const el=document.querySelector(s);if(!el){out.items.push({s,missing:true});continue}const b=el.getBoundingClientRect();const nav=document.querySelector('.player-nav');const navTop=nav&&s!=='.player-nav'?nav.getBoundingClientRect().top:null;out.items.push({s,x:b.x,y:b.y,right:b.right,bottom:b.bottom,width:b.width,height:b.height,coveredByNav:navTop!==null&&b.bottom>navTop+1});}
     return out;
   },selectors);
   const overflow=metrics.documentHeight>metrics.v.h+2||metrics.documentWidth>metrics.v.w+2;
-  const outside=metrics.items.filter(x=>x.missing||x.width<1||x.height<1||x.x< -1||x.y< -1||x.right>metrics.v.w+1||x.bottom>metrics.v.h+1);
+  const outside=metrics.items.filter(x=>x.missing||x.coveredByNav||x.width<1||x.height<1||x.x< -1||x.y< -1||x.right>metrics.v.w+1||x.bottom>metrics.v.h+1);
   console.log(label,JSON.stringify(metrics));
   await page.screenshot({path:'test-results/'+label+'.png',fullPage:true});
   if(overflow||outside.length)errors.push({label,overflow,outside});
@@ -46,6 +46,7 @@ try{
     await page.locator('[data-nav="home:host"]').click();
     await check(page,'organize-'+w+'x'+h,['#create','#demo','#paperGame']);
     await page.locator('#demo').click();
+    await check(page,'host-lobby-'+w+'x'+h,['#start','.people-panel','#hostcard']);
     await page.locator('#start').click();
     await check(page,'host-live-'+w+'x'+h,['#draw','.draw-panel',...(w>=900?['.number-panel','.award-panel']:['.live-host-nav'])]);
     if(w<900){await page.locator('[data-nav="live:numbers"]').click();await check(page,'host-board-'+w+'x'+h,['.number-panel .board','.live-host-nav']);}
@@ -70,7 +71,7 @@ try{
     await page.locator('#name').fill('Collega di laboratorio');
     await page.locator('#joinForm button[type=submit]').click();
     await page.locator('.card-selector').waitFor();
-    await check(page,'player-cards-'+w+'x'+h,['.ticket-grid','.card-selector','.player-nav','.playerball']);
+    await check(page,'player-cards-'+w+'x'+h,['.ticket','.ticket-grid','.card-selector','.player-nav','.playerball']);
     await page.locator('[data-card="2"]').click();
     assert.equal(await page.locator('.ticket').count(),1);
     assert.equal(await page.locator('[data-card="2"]').getAttribute('aria-pressed'),'true');
