@@ -196,6 +196,22 @@ try{
     assert.equal(await page.locator('#toast.show').count(),0);
     await page.locator('[data-nav="player:cards"]').click();
     assert.equal(await page.locator('[data-card="2"]').getAttribute('aria-pressed'),'true');
+    // A final result has its own layout, but tickets and board remain reachable.
+    await page.evaluate(()=>{window.__preFinal=JSON.parse(localStorage.getItem('biotombola:snapshot:ABCDEFGH')).data;const p=window.__preFinal;window.__testConnection.emit('data',{...p,phase:'finished',drawn:Array.from({length:90},(_,i)=>i+1),prizes:['','','','','','Premio speciale'],awards:['Ambo','Terno','Quaterna','Cinquina','Tombola','Tombolino'].map((kind,i)=>({kind,number:i+10,at:i+10,winners:[{name:p.name,cards:[1]}]}))})});
+    assert.equal(await page.locator('body.finished-player').count(),1);
+    assert.equal(await page.locator('.playerball').isVisible(),false);
+    assert.equal(await page.locator('[data-nav="player:prizes"]').getAttribute('aria-pressed'),'true');
+    assert.match(await page.locator('.finale h2').innerText(),/tombolino/i);
+    assert.equal(await page.locator('.finale-gift').innerText(),'Premio speciale');
+    assert.equal(await page.locator('#toast.show').count(),0);
+    await check(page,'player-finale-'+w+'x'+h,['.finale','.finale-award','.round-complete-note','.player-pane[data-player-pane="prizes"]','.player-nav']);
+    await page.locator('[data-nav="player:cards"]').click();
+    assert.equal(await page.locator('.finale').isVisible(),false);
+    await check(page,'player-final-cards-'+w+'x'+h,['.ticket','.player-nav']);
+    await page.locator('[data-nav="player:board"]').click();
+    await check(page,'player-final-board-'+w+'x'+h,['.player-pane[data-player-pane="board"]','.player-nav']);
+    await page.evaluate(()=>window.__testConnection.emit('data',window.__preFinal));
+    await page.locator('[data-nav="player:cards"]').click();
     if(w===390&&h===844){
       const token=await page.evaluate(()=>window.__testJoinToken);
       const old=await page.evaluate(()=>{window.__testOld=window.__testConnection;const current=JSON.parse(localStorage.getItem('biotombola:snapshot:ABCDEFGH')).data;window.__testSnapshot={...current,drawn:[...current.drawn,84]};window.__testConnection.emit('data',{type:'ping'});return current.drawn.length});
