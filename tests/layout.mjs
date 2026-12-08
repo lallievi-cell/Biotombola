@@ -15,6 +15,7 @@ const server = createServer(async (req,res)=>{
 });
 await new Promise(r=>server.listen(0,'127.0.0.1',r));
 const base='http://127.0.0.1:'+server.address().port+'/';
+const rasterBallAvailable=await readFile(resolve(root,'assets/biotombola-ball.webp')).then(()=>true,()=>false);
 const browser=await chromium.launch({headless:true});
 const errors=[];
 async function check(page,label,selectors){
@@ -105,6 +106,7 @@ try{
     await page.route('https://cdn.jsdelivr.net/**',route=>route.abort());
     await page.addInitScript(()=>localStorage.setItem('biotombola:screen:ABCDEFGH',JSON.stringify({room:'ABCDEFGH',round:1,phase:'playing',drawn:[2,4,8,16,24,37],awards:[],people:30,bonus:false,updated:Date.now()})));
     await page.goto(base+'?screen=ABCDEFGH');
+    if(rasterBallAvailable){await page.waitForFunction(()=>document.body.classList.contains('has-raster-ball'));assert.equal(await page.locator('.ball').innerText(),'37');assert.match(await page.locator('.ball').evaluate(el=>getComputedStyle(el).backgroundImage),/biotombola-ball\.webp/);}
     await check(page,'stage-'+w+'x'+h,['.stage-main .ball','.stage-main .board','.stage-side']);
     await page.close();
   }
