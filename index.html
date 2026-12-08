@@ -406,6 +406,33 @@ body.app-home .launch-shell .launch-poster .kicker{font-weight:650}
 @media(min-width:721px) and (max-width:899px){body.app-home .launch-shell .launch-poster h1{font-size:clamp(56px,8vw,82px)}}
 @media(max-width:720px){body.app-home .launch-shell .launch-poster h1{font-size:clamp(43px,11.8vw,76px)}}
 }
+/* Raster material system. Drawn assets sliced from the same illustrated kit. */
+@media screen{
+body.app-player,body.app-host,body.stage{background-color:#102e2d;background-image:linear-gradient(#0b242580,#0b242580),url('./assets/ui-table.webp');background-repeat:no-repeat;background-size:cover;background-position:center;background-attachment:fixed}
+body.app-player .playerball,body.app-host .hostgrid .draw-panel{background-color:#173e38;background-image:linear-gradient(#173e3880,#173e3880),url('./assets/ui-felt.webp');background-size:auto,112px 96px;border-color:#ac915b66}
+body.stage .stage-main,body.stage .stage-side{background-color:#102e2de8;border-color:#ac915b66}
+body.app-player .player-nav{background:#102e2df5}
+body.app-home .launch-console{background:#f4ecd8 url('./assets/ticket-stock.svg')}
+body.has-ui-skin :is(.primary,.secondary,.app-nav-item[aria-pressed=true],.card-choice[aria-pressed=true],.stage-launch){position:relative;isolation:isolate;box-shadow:none!important;text-shadow:none!important;border-color:transparent!important;background:transparent!important;color:#fff4db!important;transition:filter .14s,transform .12s}
+body.has-ui-skin :is(.primary,.secondary,.app-nav-item[aria-pressed=true],.card-choice[aria-pressed=true],.stage-launch)::before{content:'';position:absolute;inset:0;pointer-events:none;z-index:-1;display:block!important;border:solid transparent;border-width:9px 13px;border-image:url('./assets/ui-secondary.webp') 14 20 fill / 9px 13px / 0 stretch;filter:none!important}
+body.has-ui-skin :is(.primary,.launch-cta,.draw-cta,.lobby-start .primary)::before{border-image-source:url('./assets/ui-primary.webp')}
+body.has-ui-skin :is(.primary,.secondary,.app-nav-item[aria-pressed=true],.card-choice[aria-pressed=true],.stage-launch):not(:disabled):hover{filter:brightness(1.12)}
+body.has-ui-skin :is(.primary,.secondary,.app-nav-item,.card-choice,.stage-launch):not(:disabled):active{transform:translateY(1px);filter:brightness(.92)}
+body.has-ui-skin :is(.primary,.secondary):disabled{opacity:.52;filter:saturate(.55)}
+body.has-ui-skin :is(.primary,.secondary,.app-nav-item,.card-choice,.stage-launch):focus-visible{outline:2px solid #e9b64f;outline-offset:3px}
+body.has-ui-skin .card-choice[aria-pressed=true] .mini-meter{background:#fffaf033}
+body.has-ui-skin .card-choice[aria-pressed=true] .mini-meter i{background:#e9b64f}
+body.has-ui-skin .card-choice[aria-pressed=true] .pending-dot{background:#e9b64f}
+body.has-ui-skin :is(input[type=text],input[type=search],input:not([type]),select):not([hidden]){background:#f7ecd4!important;border:8px solid transparent!important;border-image:url('./assets/ui-input.webp') 14 20 fill / 8px 12px / 0 stretch!important;border-radius:4px;box-shadow:none!important;color:#173b3a!important;padding:3px 6px;min-width:0}
+body.has-ui-skin :is(input[type=text],input[type=search],input:not([type]),select):focus{outline:2px solid #98362c;outline-offset:2px}
+body.has-ui-skin :is(input[type=text],input[type=search],input:not([type]))::placeholder{color:#596a59;opacity:1}
+body.has-ui-skin .homegrid input:not([type=hidden]){font-size:16px}
+body.has-ui-skin .homegrid .launch-cta{padding-left:17px;padding-right:17px}
+body.has-ui-skin .draw-cta kbd{background:#431b1b66;border-color:#f3e8d044;color:#fff4db}
+body.has-ui-skin .app-nav-item[aria-pressed=true] .ui-icon{color:#f4dba3}
+@media(max-width:720px){body.app-player,body.app-host{background-image:linear-gradient(#0b2425b8,#0b2425b8),url('./assets/ui-table.webp');background-size:auto 100dvh;background-position:center top}body.has-ui-skin .app-nav-item[aria-pressed=true]::before{border-image-width:7px 10px}body.has-ui-skin .card-choice[aria-pressed=true]::before{border-image-width:7px 10px}}
+@media(prefers-reduced-motion:reduce){body.has-ui-skin :is(.primary,.secondary,.app-nav-item,.card-choice,.stage-launch){transition:none!important}}
+}
 </style><script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js"></script><script src="./assets/qrcode.min.js"></script></head><body><header><div class="brand"><img class="brand-mark" src="./assets/app-icon.svg" width="32" height="32" alt=""><span class="brand-word">Bio<span>Tombola.</span></span><small>EDIZIONE 2026</small></div><div id="status" role="status">Natale 2026</div></header><main id="app"></main><footer>Gioco informale per il pranzo di Natale · non è un’app ufficiale AGC Biologics. Usa un soprannome, non inserire dati aziendali. Il presentatore conserva la partita nel suo browser.</footer><div id="toast" role="status"></div><script>function core(random){
  const names=['Ambo','Terno','Quaterna','Cinquina','Tombola'];
  const rnd=random||function(n){let a=new Uint32Array(1),lim=Math.floor(4294967296/n)*n;do{crypto.getRandomValues(a)}while(a[0]>=lim);return a[0]%n};
@@ -550,5 +577,6 @@ body.app-home .launch-shell .launch-poster .kicker{font-weight:650}
  const rasterTicket=new Image();rasterTicket.onload=()=>document.body.classList.add('has-raster-ticket');rasterTicket.src='./assets/biotombola-ticket.webp';
  for(let n=1;n<=6;n++){const image=new Image();image.onload=()=>{rasterPrizes.add(n);document.querySelectorAll('img[data-prize-art="'+n+'"]').forEach(el=>{el.src=image.src})};image.src='./assets/prize-'+n+'.webp';}
  const scienceAssets=['reactor','liquid','monitor','quality','assay','team','culture','filter','report','cell','dna','vector','coffee','release'];for(const k of scienceAssets){const image=new Image();image.onload=()=>{rasterScience.add(k);document.querySelectorAll('svg[data-science="'+k+'"]').forEach(el=>{const img=document.createElement('img');img.className='science-art science-raster';img.dataset.science=k;img.src=image.src;img.width=112;img.height=112;img.alt='';el.replaceWith(img)})};image.src='./assets/science-'+k+'.webp'}
+ const uiSkins=['ui-primary','ui-secondary','ui-input'];Promise.all(uiSkins.map(k=>new Promise((resolve,reject)=>{const img=new Image();img.onload=resolve;img.onerror=reject;img.src='./assets/'+k+'.webp'}))).then(()=>document.body.classList.add('has-ui-skin')).catch(()=>{});
  const requested=new URLSearchParams(location.search).get('screen');if(requested&&/^[A-Z2-9]{8}$/.test(requested)){mode='screen';screenKey=requested;window.addEventListener('storage',e=>{if(e.key==='biotombola:screen:'+screenKey)screenRender()})}render();
 })();</script></body></html>
