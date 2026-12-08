@@ -116,6 +116,7 @@ try{
     await page.addInitScript(()=>localStorage.setItem('biotombola:screen:ABCDEFGH',JSON.stringify({room:'ABCDEFGH',round:1,phase:'playing',drawn:[2,4,8,16,24,37],awards:[],people:30,bonus:false,updated:Date.now()})));
     await page.goto(base+'?screen=ABCDEFGH');
     if(rasterBallAvailable){await page.waitForFunction(()=>document.body.classList.contains('has-raster-ball'));assert.equal(await page.locator('.ball').innerText(),'37');assert.match(await page.locator('.ball').evaluate(el=>getComputedStyle(el).backgroundImage),/biotombola-ball\.webp/);}
+    await page.waitForFunction(()=>{const img=document.querySelector('img[data-science="reactor"]');return img?.complete&&img.naturalWidth===112&&img.currentSrc.endsWith('/science-reactor.webp')});
     await check(page,'stage-'+w+'x'+h,['.stage-main .ball','.stage-main .board','.stage-side']);
     await page.evaluate(()=>{
       const k='biotombola:screen:ABCDEFGH',p=JSON.parse(localStorage.getItem(k));
