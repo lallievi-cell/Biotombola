@@ -66,7 +66,7 @@ try{
     await page.addInitScript(({cards})=>{
       const snapshot={type:'state',room:'ABCDEFGH',round:1,phase:'playing',drawn:[2,4,8,13,16,24,28,34,37,43,48,56,65,79],cards,name:'Collega di laboratorio',people:30,bonus:true,prizes:[],awards:[{kind:'Ambo',number:8,at:3,winners:[{name:'Altro collega',cards:[1]}]}]};
       class E{constructor(){this.handlers={}}on(k,f){(this.handlers[k]??=[]).push(f)}emit(k,v){for(const f of this.handlers[k]||[])f(v)}}
-      window.Peer=class extends E{constructor(){super();this.id='fixture';setTimeout(()=>this.emit('open',this.id),0)}connect(){const c=new E();c.open=true;c.send=m=>{if(m.type==='join')setTimeout(()=>c.emit('data',snapshot),0)};c.close=()=>{};setTimeout(()=>c.emit('open'),0);window.__testConnection=c;return c}destroy(){}};
+      window.Peer=class extends E{constructor(){super();this.id='fixture';setTimeout(()=>this.emit('open',this.id),0)}connect(){const c=new E();c.open=true;c.send=m=>{if(m.type==='join')setTimeout(()=>c.emit('data',snapshot),0)};c.close=()=>{};setTimeout(()=>c.emit('open'),0);window.__testConnection=c;window.__testSnapshot=snapshot;return c}destroy(){}};
     },{cards});
     await page.goto(base+'?room=ABCDEFGH');
     await page.locator('#name').fill('Collega di laboratorio');
@@ -80,6 +80,20 @@ try{
     await check(page,'player-board-'+w+'x'+h,['.player-pane[data-player-pane=board] .board','.player-nav']);
     await page.locator('[data-nav="player:prizes"]').click();
     await check(page,'player-prizes-'+w+'x'+h,['.player-pane[data-player-pane=prizes] .prizes','.player-nav']);
+    await page.locator('[data-nav="player:cards"]').click();
+    assert.equal(await page.locator('[data-card="2"]').getAttribute('aria-pressed'),'true');
+    // Simulate a prize broadcast after joining; the winning cartella remains selected.
+    await page.evaluate(()=>{
+      const snap=window.__testSnapshot;
+      window.__testConnection.emit('data',{...snap,drawn:[...snap.drawn,70],awards:[...snap.awards,{kind:'Terno',number:70,at:snap.drawn.length+1,winners:[{name:snap.name,cards:[3]}]}]});
+    });
+    await page.locator('#toast.personal-win.show').waitFor();
+    assert.match(await page.locator('#toast').innerText(),/HAI VINTO/);
+    assert.match(await page.locator('#toast').innerText(),/Cartella 3/);
+    await check(page,'player-win-'+w+'x'+h,['#toast','#viewAward','#dismissAward','.player-nav']);
+    await page.locator('#viewAward').click();
+    assert.equal(await page.locator('.personal-award').isVisible(),true);
+    assert.equal(await page.locator('#toast.show').count(),0);
     await page.locator('[data-nav="player:cards"]').click();
     assert.equal(await page.locator('[data-card="2"]').getAttribute('aria-pressed'),'true');
     await page.close();
