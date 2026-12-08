@@ -547,6 +547,43 @@ body.app-player .ticket-score{font-feature-settings:"tnum";letter-spacing:.01em}
 @media(max-width:720px){body.has-marker-art.has-raster-ticket .ticket-grid .cell.marked{background-size: min(100%, 43px) auto;font-size:clamp(13px,4vw,18px)}}
 @media(min-width:721px){body.has-marker-art.has-raster-ticket .ticket-grid .cell.marked{background-size:auto min(100%,58px);font-size:clamp(15px,2vw,22px)}}
 }
+/* Draw ceremony: a substantial physical token and clear prize hierarchy. */
+@media screen{
+body.stage .stage-side .next-prize{background:#173e38 url('./assets/ui-felt.webp');border:1px solid #bca16b80;padding:clamp(12px,1.8vh,22px);margin-bottom:clamp(12px,1.8vh,24px)}
+.stage-prize-hero{display:flex;align-items:center;gap:clamp(12px,1.7vw,28px);min-width:0}
+body.stage .stage-side .next-prize .next-prize-icon{float:none;width:clamp(88px,15vh,168px);height:clamp(88px,15vh,168px);flex-shrink:0;object-fit:contain;filter:drop-shadow(0 5px 7px #0005);border:0}
+.stage-prize-copy{min-width:0;flex:1}
+body.stage .stage-side .next-prize h2{font-family:var(--display-font);font-weight:550;font-size:clamp(29px,4.6vh,52px);margin:0 0 5px;line-height:1.04;overflow-wrap:break-word}
+.stage-prize-copy p{font-size:clamp(13px,2vh,21px);line-height:1.2;color:#d6e0d1;margin:0}
+.stage-prize-copy .prize-gift{display:block;font-size:clamp(14px,2.1vh,23px);line-height:1.2;margin-top:8px;overflow-wrap:anywhere}
+body.stage .stage-side .prizes{display:grid;gap:clamp(2px,.55vh,7px)}
+body.stage .stage-side .prize{grid-template-columns:clamp(32px,5vh,54px) minmax(0,1fr) auto;gap:clamp(7px,1.2vw,18px);padding:clamp(5px,1.2vh,14px) 2px}
+body.stage .stage-side .prize-art{width:clamp(32px,5vh,54px);height:clamp(32px,5vh,54px);object-fit:contain;border:0}
+body.stage .stage-side .prize.locked{opacity:.82}
+body.stage .stage-side .prize.next{border-bottom-color:#bca16b80;background:transparent}
+body.stage .stage-side .prize small{color:#d5e0d0}
+body.stage .stage-side .prize strong{font-size:clamp(18px,2.8vh,31px)}
+body.stage .stage-side .prize b{font-size:clamp(12px,1.7vh,18px)}
+body.stage .stage-side .stage-winner{background:#eed4a0 url('./assets/ticket-stock.svg');border:1px solid #dab979;padding:clamp(12px,2vh,24px)}
+body.stage .stage-side .stage-winner .award-large{width:clamp(80px,13vh,145px);height:clamp(80px,13vh,145px)}
+body.stage .stage-side .stage-winner h2{font-family:var(--display-font);font-weight:600}
+@media(min-width:900px) and (max-height:780px){
+body.stage .stage-side .prize{padding:5px 2px}
+body.stage .stage-side .next-prize .next-prize-icon{width:94px;height:94px}
+body.stage .stage-side .next-prize{padding:12px;margin-bottom:12px}
+}
+@media(max-width:720px) and (min-height:790px){
+body.live-host #app[data-live-host-tab=draw] .control-grid{grid-template-rows:auto;align-content:start}
+body.live-host #app[data-live-host-tab=draw] .draw-panel .ball-area{display:grid;grid-template-columns:minmax(0,1fr) 64px;grid-template-areas:"ball ball" "copy art";align-items:center;gap:10px;padding:4px 0 8px}
+body.live-host #app[data-live-host-tab=draw] .draw-panel .ball{grid-area:ball;justify-self:center;width:clamp(124px,18dvh,154px);height:clamp(124px,18dvh,154px);font-size:clamp(68px,10dvh,84px)}
+body.live-host #app[data-live-host-tab=draw] .draw-panel .draw-copy{grid-area:copy}
+body.live-host #app[data-live-host-tab=draw] .draw-panel .draw-copy h2{font-size:clamp(23px,6.6vw,29px)}
+body.live-host #app[data-live-host-tab=draw] .draw-panel .science-art{grid-area:art;width:58px;height:58px;justify-self:end}
+body.live-host #app[data-live-host-tab=draw] .draw-panel .next-award-strip{margin:12px 0;padding:10px}
+body.live-host #app[data-live-host-tab=draw] .draw-panel .next-award-strip .strip-medal{width:42px;height:42px}
+body.live-host #app[data-live-host-tab=draw] .draw-panel .draw-cta{min-height:64px;font-size:19px;margin-top:10px}
+}
+}
 </style><script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js"></script><script src="./assets/qrcode.min.js"></script></head><body><header><div class="brand"><img class="brand-mark" src="./assets/app-icon.svg" width="32" height="32" alt=""><span class="brand-word">Bio<span>Tombola.</span></span><small>EDIZIONE 2026</small></div><div id="status" role="status">Natale 2026</div></header><main id="app"></main><footer>Gioco informale per il pranzo di Natale · non è un’app ufficiale AGC Biologics. Usa un soprannome, non inserire dati aziendali. Il presentatore conserva la partita nel suo browser.</footer><div id="toast" role="status"></div><script>function core(random){
  const names=['Ambo','Terno','Quaterna','Cinquina','Tombola'];
  const rnd=random||function(n){let a=new Uint32Array(1),lim=Math.floor(4294967296/n)*n;do{crypto.getRandomValues(a)}while(a[0]>=lim);return a[0]%n};
@@ -576,7 +613,7 @@ body.app-player .ticket-score{font-feature-settings:"tnum";letter-spacing:.01em}
  function openScreen(){publishScreen();const u=new URL(location.href);u.search='';u.hash='';u.searchParams.set('screen',state.room);window.open(u.href,'biotombola-screen')}
  function screenRender(){const s=get('screen:'+screenKey);if(s)displayState=s;const p=displayState;document.body.classList.add('stage');document.body.classList.toggle('stage-finished',p?.phase==='finished');say('SCHERMO SALA · '+screenKey);if(!p){root.innerHTML='<section class="stage-wait"><div class="eyebrow">BIOTOMBOLA</div><h1>In attesa della regia.</h1><p>Apri lo schermo sala dal browser del presentatore.</p></section>';return}if(p.phase==='lobby'){lastStageAward='';lastScreenDraw=null}if(p.phase==='lobby'&&p.paperOnly){root.innerHTML='<section class="stage-wait"><div class="eyebrow">EDIZIONE CARTACEA</div><h1>BioTombola.</h1><p>Ritira la tua cartella dal presentatore.</p><p class="stage-count">'+p.people+' partecipanti</p></section>';return}if(p.phase==='lobby'){const key=p.room+':'+(p.round||1);if(lastLobbyKey===key&&$('stagePeople')&&$('stageqr')?.childElementCount){$('stagePeople').textContent=p.people+' partecipanti';return}lastLobbyKey=key;const u=new URL(location.href);u.search='';u.hash='';u.searchParams.set('room',p.room);root.innerHTML='<div class="stage-lobby stage-poster"><section class="stage-poster-copy"><div class="eyebrow">Pranzo di Natale · 2026</div><h1>Bio<br>Tombola.</h1><p>Manche '+(p.round||1)+'</p><img src="./assets/biotombola-hero.webp" onerror="this.onerror=null;this.src=&quot;./assets/hero-print.svg&quot;" width="640" height="480" alt=""></section><section class="stage-join"><h2>Inquadra il QR code</h2><div id="stageqr" class="qr"></div><div class="eyebrow">Oppure usa questo codice</div><div class="roomcode">'+esc(p.room)+'</div><p id="stagePeople" class="stage-count">'+p.people+' partecipanti</p></section></div>';if(window.QRCode)try{new QRCode($('stageqr'),{text:u.href,width:260,height:260,colorDark:'#153e36',colorLight:'#ffffff'})}catch{};return}
  lastLobbyKey='';if(p.phase==='finished'){root.innerHTML=finale(p)+'<section class="stage-results"><div class="eyebrow">RISULTATI DELLA PARTITA · '+p.drawn.length+' ESTRAZIONI</div>'+awards(p.awards,p)+'</section>';revealFinale(p);return}
- const a=p.awards.at(-1),highlight=p.pendingAward&&a;root.innerHTML=finale(p)+'<div class="stage-top"><div><div class="eyebrow">Manche '+(p.round||1)+'</div><h1>'+(p.phase==='finished'?'Partita conclusa':'Il tabellone')+'</h1></div><div class="stage-count stage-draw-count"><span>Numeri estratti</span><strong>'+p.drawn.length+'<small> / 90</small></strong></div></div><div class="stage-grid"><div class="stage-main">'+ball(p.drawn)+recent(p.drawn)+board(p.drawn)+'</div><aside class="stage-side">'+(highlight?'<div class="stage-winner"><div class="eyebrow">PREMIO ASSEGNATO</div>'+prizeIcon(prizeIndex(a.kind),'award-large')+'<h2>'+esc(a.kind)+'</h2><p>'+a.winners.map(w=>esc(w.name)).join(' · ')+'</p>'+prizeLine(p,prizeIndex(a.kind))+'</div>':'<div class="next-prize"><div class="eyebrow">PROSSIMO PREMIO</div>'+prizeIcon(p.awards.length,'next-prize-icon')+'<h2>'+esc(prizeKinds(p)[p.awards.length]||'Buone feste!')+'</h2>'+prizeLine(p,p.awards.length)+'</div>')+awards(p.awards,p)+'</aside></div>';if(p.drawn.at(-1)!==lastScreenDraw){markLatest(p.drawn.at(-1));lastScreenDraw=p.drawn.at(-1)}const key=highlight?(p.round||1)+':'+a.kind+':'+a.at:'';if(key&&key!==lastStageAward){const el=root.querySelector('.stage-winner');el?.classList.add('award-reveal');sparkBurst(el,12)}lastStageAward=key}
+ const a=p.awards.at(-1),highlight=p.pendingAward&&a;root.innerHTML=finale(p)+'<div class="stage-top"><div><div class="eyebrow">Manche '+(p.round||1)+'</div><h1>'+(p.phase==='finished'?'Partita conclusa':'Il tabellone')+'</h1></div><div class="stage-count stage-draw-count"><span>Numeri estratti</span><strong>'+p.drawn.length+'<small> / 90</small></strong></div></div><div class="stage-grid"><div class="stage-main">'+ball(p.drawn)+recent(p.drawn)+board(p.drawn)+'</div><aside class="stage-side">'+(highlight?'<div class="stage-winner"><div class="eyebrow">PREMIO ASSEGNATO</div>'+prizeIcon(prizeIndex(a.kind),'award-large')+'<h2>'+esc(a.kind)+'</h2><p>'+a.winners.map(w=>esc(w.name)).join(' · ')+'</p>'+prizeLine(p,prizeIndex(a.kind))+'</div>':'<div class="next-prize"><div class="eyebrow">PROSSIMO PREMIO</div><div class="stage-prize-hero">'+prizeIcon(p.awards.length,'next-prize-icon',192)+'<div class="stage-prize-copy"><h2>'+esc(prizeKinds(p)[p.awards.length]||'Buone feste!')+'</h2><p>'+esc(prizeNotes[p.awards.length]||'')+'</p>'+prizeLine(p,p.awards.length)+'</div></div></div>')+awards(p.awards,p)+'</aside></div>';if(p.drawn.at(-1)!==lastScreenDraw){markLatest(p.drawn.at(-1));lastScreenDraw=p.drawn.at(-1)}const key=highlight?(p.round||1)+':'+a.kind+':'+a.at:'';if(key&&key!==lastStageAward){const el=root.querySelector('.stage-winner');el?.classList.add('award-reveal');sparkBurst(el,12)}lastStageAward=key}
  async function keepAwake(){if(!navigator.wakeLock||wake||document.hidden||mode!=='host')return;try{wake=await navigator.wakeLock.request('screen');wake.addEventListener('release',()=>{wake=null})}catch{}}
  function releaseAwake(){if(wake){wake.release().catch(()=>{});wake=null}}
  function audioReady(){if(!(mode==='player'?playerSound:sound))return;try{audio=audio||new (window.AudioContext||window.webkitAudioContext)();if(audio.state==='suspended')audio.resume().catch(()=>{})}catch{}}

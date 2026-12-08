@@ -105,6 +105,7 @@ try{
     assert.match(await page.locator('.draw-panel .ball').innerText(),/^([1-9]|[1-8][0-9]|90)$/);
     assert.equal(await page.locator('.draw-panel .progress').getAttribute('aria-valuenow'),'1');
     assert.equal(await page.locator('.next-award-strip').isVisible(),true);
+    if(w===390&&h===844)assert.ok(await page.locator('.draw-panel .ball').evaluate(el=>el.getBoundingClientRect().width)>=120,'large operator draw token');
     await check(page,'host-first-draw-'+w+'x'+h,['#draw','.next-award-strip','.draw-panel',...(w>=900?['.number-panel .board']:['.live-host-nav'])]);
     if(w<900){await page.locator('[data-nav="live:numbers"]').click();await check(page,'host-board-'+w+'x'+h,['.number-panel .board','.live-host-nav']);}
     await page.close();
@@ -225,7 +226,9 @@ try{
       await page.waitForFunction(({category,width})=>{const img=document.querySelector('img[data-science="'+category+'"]');return img?.complete&&img.naturalWidth===width&&img.currentSrc.endsWith('/science-'+category+'.webp')},{category,width});
       assert.equal(await page.locator('.ball').innerText(),String(number));
     }
-    await check(page,'stage-'+w+'x'+h,['.stage-main .ball','.stage-main .board','.stage-side']);
+    assert.ok(await page.locator('.next-prize-icon').evaluate(el=>el.getBoundingClientRect().width)>=88,'readable prize art on projector');
+    assert.ok(await page.locator('.stage-side').evaluate(el=>el.scrollHeight<=el.clientHeight+2),'all prizes fit on projector in the standard state');
+    await check(page,'stage-'+w+'x'+h,['.stage-main .ball','.stage-main .board','.stage-side','.next-prize-icon']);
     await page.evaluate(()=>{
       const k='biotombola:screen:ABCDEFGH',p=JSON.parse(localStorage.getItem(k));
       p.phase='finished';p.drawn=Array.from({length:76},(_,i)=>i+1);p.awards=['Ambo','Terno','Quaterna','Cinquina','Tombola'].map((kind,i)=>({kind,number:[8,24,37,56,76][i],at:[8,24,37,56,76][i],winners:[{name:'Collega '+(i+1),cards:[1]}]}));localStorage.setItem(k,JSON.stringify(p));window.dispatchEvent(new StorageEvent('storage',{key:k}));
