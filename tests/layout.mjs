@@ -145,7 +145,9 @@ try{
     await page.locator('#name').fill('Collega di laboratorio');
     await page.locator('#joinForm button[type=submit]').click();
     await page.locator('.card-selector').waitFor();
-    await page.waitForFunction(()=>document.body.classList.contains('has-nav-art'));
+    await page.waitForFunction(()=>document.body.classList.contains('has-nav-art')&&document.body.classList.contains('has-brand-plaque'));
+    assert.equal(await page.locator('.brand-plaque').isVisible(),true);
+    assert.equal(await page.locator('.brand-plaque').evaluate(el=>el.naturalWidth),175);
     await page.waitForFunction(()=>document.body.classList.contains('has-marker-art')&&document.body.classList.contains('has-raster-ticket'));
     assert.match(await page.locator('.ticket-grid .cell.marked').first().evaluate(el=>getComputedStyle(el).backgroundImage),/ui-marker\.webp/);
     assert.equal(await page.locator('.player-nav .nav-raster:visible').count(),3);
