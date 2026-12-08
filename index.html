@@ -477,6 +477,40 @@ body.live-host .draw-panel .draw-cta{min-height:70px;margin-top:12px}
 body.live-host .draw-panel .next-award-strip{margin:12px 0;padding:9px}
 }
 }
+/* Projection: full-bleed original key art, warm paper invitation, high-contrast live numbers. */
+@media screen{
+body.stage .stage-poster-copy{background:#102e2d;border:1px solid #d6ae6c66;isolation:isolate}
+body.stage .stage-poster-copy>img{display:block;position:absolute;inset:0;width:100%;height:100%;max-height:none;object-fit:cover;object-position:68% 50%;mask-image:none;border:0;z-index:-2}
+body.stage .stage-poster-copy::before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#0b282ae8,#0b282a82 40%,#0b282a10 90%);pointer-events:none}
+body.stage .stage-poster-copy h1{color:#fff3d8;line-height:.91;font-size:clamp(54px,8.5vw,142px);margin:18px 0}
+body.stage .stage-poster-copy .eyebrow{color:#f3d9a1;font-size:clamp(12px,1.2vw,20px)}
+body.stage .stage-poster-copy p{color:#fff3d8}
+body.stage .stage-join{background-color:#f3e8d0;background-image:url('./assets/ticket-stock.svg');border:1px solid #cfa964;border-top-width:5px;box-shadow:inset 0 0 0 4px #173b3a17}
+body.stage .stage-join .roomcode{font-family:var(--ui-font);font-weight:750;letter-spacing:.1em;color:#173b3a}
+body.stage .stage-join .qr{border:2px solid #173b3a;border-radius:4px;box-shadow:0 3px 0 #c5b391}
+body.stage .stage-wait{position:relative;isolation:isolate;overflow:hidden;padding:clamp(18px,4vw,70px);border:1px solid #d6ae6c66;background:linear-gradient(90deg,#102e2df5,#102e2d75 65%,#102e2d25),url('./assets/biotombola-hero.webp') center right/cover no-repeat}
+body.stage .stage-wait h1{font-family:var(--display-font);color:#fff3d8}
+body.stage .stage-wait p{color:#f3e8d0}
+body.stage .stage-draw-count{display:flex;flex-direction:column;align-items:flex-end;justify-content:center;line-height:1.04}
+body.stage .stage-draw-count>span{font:600 clamp(11px,1.35vh,16px)/1.2 var(--ui-font);color:#ddcfb3;letter-spacing:0}
+body.stage .stage-draw-count>strong{font:650 clamp(25px,4.6vh,52px)/1 var(--ui-font);color:#e9b64f}
+body.stage .stage-draw-count small{font-size:.6em;color:#b9c9b9;font-weight:450}
+body.stage .stage-main .board span{font-family:var(--ui-font);font-weight:700;letter-spacing:-.04em;border:1px solid #b6b99b32;border-radius:3px}
+body.stage .stage-main .board span.hit{background:#f3e8d0;color:#173b3a;border-color:#e4c47d}
+body.stage .stage-main .board span.last{background:#e9b64f;color:#102e2d;border-color:#fff1b7;box-shadow:inset 0 0 0 2px #173b3a70}
+body.stage .stage-main .board span:not(.hit){color:#b9cbbc;background:#173e38}
+body.stage .stage-main .ball-area{border-bottom:1px solid #e9b64f33;padding-bottom:4px}
+body.stage .stage-main .draw-copy .draw-category{color:#e9b64f}
+body.stage .stage-main .draw-copy h2{word-break:normal;overflow-wrap:break-word}
+body.stage .stage-side .next-prize{background:#173e38;border:1px solid #e9b64f44;border-radius:4px}
+@media(min-width:900px){body.stage .stage-lobby{gap:12px}body.stage .stage-poster-copy{padding:clamp(24px,3vw,54px)}}
+@media(max-width:720px) and (min-height:790px){
+body.live-player:has(.connection-note) .ticket-grid .cell{height:clamp(50px,7.4dvh,64px)}
+body.live-player:has(.connection-note) .card-selector{margin-bottom:8px}
+body.live-player:has(.connection-note) .playerball{margin-bottom:8px}
+}
+@media(max-width:720px){body.live-player .connection-note{padding:3px 6px;margin-top:3px;line-height:1.1}body.live-player:has(.connection-note) main{padding-bottom:68px}}
+}
 </style><script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js"></script><script src="./assets/qrcode.min.js"></script></head><body><header><div class="brand"><img class="brand-mark" src="./assets/app-icon.svg" width="32" height="32" alt=""><span class="brand-word">Bio<span>Tombola.</span></span><small>EDIZIONE 2026</small></div><div id="status" role="status">Natale 2026</div></header><main id="app"></main><footer>Gioco informale per il pranzo di Natale · non è un’app ufficiale AGC Biologics. Usa un soprannome, non inserire dati aziendali. Il presentatore conserva la partita nel suo browser.</footer><div id="toast" role="status"></div><script>function core(random){
  const names=['Ambo','Terno','Quaterna','Cinquina','Tombola'];
  const rnd=random||function(n){let a=new Uint32Array(1),lim=Math.floor(4294967296/n)*n;do{crypto.getRandomValues(a)}while(a[0]>=lim);return a[0]%n};
@@ -506,7 +540,7 @@ body.live-host .draw-panel .next-award-strip{margin:12px 0;padding:9px}
  function openScreen(){publishScreen();const u=new URL(location.href);u.search='';u.hash='';u.searchParams.set('screen',state.room);window.open(u.href,'biotombola-screen')}
  function screenRender(){const s=get('screen:'+screenKey);if(s)displayState=s;const p=displayState;document.body.classList.add('stage');document.body.classList.toggle('stage-finished',p?.phase==='finished');say('SCHERMO SALA · '+screenKey);if(!p){root.innerHTML='<section class="stage-wait"><div class="eyebrow">BIOTOMBOLA</div><h1>In attesa della regia.</h1><p>Apri lo schermo sala dal browser del presentatore.</p></section>';return}if(p.phase==='lobby'){lastStageAward='';lastScreenDraw=null}if(p.phase==='lobby'&&p.paperOnly){root.innerHTML='<section class="stage-wait"><div class="eyebrow">EDIZIONE CARTACEA</div><h1>BioTombola.</h1><p>Ritira la tua cartella dal presentatore.</p><p class="stage-count">'+p.people+' partecipanti</p></section>';return}if(p.phase==='lobby'){const key=p.room+':'+(p.round||1);if(lastLobbyKey===key&&$('stagePeople')&&$('stageqr')?.childElementCount){$('stagePeople').textContent=p.people+' partecipanti';return}lastLobbyKey=key;const u=new URL(location.href);u.search='';u.hash='';u.searchParams.set('room',p.room);root.innerHTML='<div class="stage-lobby stage-poster"><section class="stage-poster-copy"><div class="eyebrow">Pranzo di Natale · 2026</div><h1>Bio<br>Tombola.</h1><p>Manche '+(p.round||1)+'</p><img src="./assets/biotombola-hero.webp" onerror="this.onerror=null;this.src=&quot;./assets/hero-print.svg&quot;" width="640" height="480" alt=""></section><section class="stage-join"><h2>Inquadra il QR code</h2><div id="stageqr" class="qr"></div><div class="eyebrow">Oppure usa questo codice</div><div class="roomcode">'+esc(p.room)+'</div><p id="stagePeople" class="stage-count">'+p.people+' partecipanti</p></section></div>';if(window.QRCode)try{new QRCode($('stageqr'),{text:u.href,width:260,height:260,colorDark:'#153e36',colorLight:'#ffffff'})}catch{};return}
  lastLobbyKey='';if(p.phase==='finished'){root.innerHTML=finale(p)+'<section class="stage-results"><div class="eyebrow">RISULTATI DELLA PARTITA · '+p.drawn.length+' ESTRAZIONI</div>'+awards(p.awards,p)+'</section>';revealFinale(p);return}
- const a=p.awards.at(-1),highlight=p.pendingAward&&a;root.innerHTML=finale(p)+'<div class="stage-top"><div><div class="eyebrow">Manche '+(p.round||1)+'</div><h1>'+(p.phase==='finished'?'Partita conclusa':'Il tabellone')+'</h1></div><div class="stage-count">'+p.drawn.length+' / 90</div></div><div class="stage-grid"><div class="stage-main">'+ball(p.drawn)+recent(p.drawn)+board(p.drawn)+'</div><aside class="stage-side">'+(highlight?'<div class="stage-winner"><div class="eyebrow">PREMIO ASSEGNATO</div>'+prizeIcon(prizeIndex(a.kind),'award-large')+'<h2>'+esc(a.kind)+'</h2><p>'+a.winners.map(w=>esc(w.name)).join(' · ')+'</p>'+prizeLine(p,prizeIndex(a.kind))+'</div>':'<div class="next-prize"><div class="eyebrow">PROSSIMO PREMIO</div>'+prizeIcon(p.awards.length,'next-prize-icon')+'<h2>'+esc(prizeKinds(p)[p.awards.length]||'Buone feste!')+'</h2>'+prizeLine(p,p.awards.length)+'</div>')+awards(p.awards,p)+'</aside></div>';if(p.drawn.at(-1)!==lastScreenDraw){markLatest(p.drawn.at(-1));lastScreenDraw=p.drawn.at(-1)}const key=highlight?(p.round||1)+':'+a.kind+':'+a.at:'';if(key&&key!==lastStageAward){const el=root.querySelector('.stage-winner');el?.classList.add('award-reveal');sparkBurst(el,12)}lastStageAward=key}
+ const a=p.awards.at(-1),highlight=p.pendingAward&&a;root.innerHTML=finale(p)+'<div class="stage-top"><div><div class="eyebrow">Manche '+(p.round||1)+'</div><h1>'+(p.phase==='finished'?'Partita conclusa':'Il tabellone')+'</h1></div><div class="stage-count stage-draw-count"><span>Numeri estratti</span><strong>'+p.drawn.length+'<small> / 90</small></strong></div></div><div class="stage-grid"><div class="stage-main">'+ball(p.drawn)+recent(p.drawn)+board(p.drawn)+'</div><aside class="stage-side">'+(highlight?'<div class="stage-winner"><div class="eyebrow">PREMIO ASSEGNATO</div>'+prizeIcon(prizeIndex(a.kind),'award-large')+'<h2>'+esc(a.kind)+'</h2><p>'+a.winners.map(w=>esc(w.name)).join(' · ')+'</p>'+prizeLine(p,prizeIndex(a.kind))+'</div>':'<div class="next-prize"><div class="eyebrow">PROSSIMO PREMIO</div>'+prizeIcon(p.awards.length,'next-prize-icon')+'<h2>'+esc(prizeKinds(p)[p.awards.length]||'Buone feste!')+'</h2>'+prizeLine(p,p.awards.length)+'</div>')+awards(p.awards,p)+'</aside></div>';if(p.drawn.at(-1)!==lastScreenDraw){markLatest(p.drawn.at(-1));lastScreenDraw=p.drawn.at(-1)}const key=highlight?(p.round||1)+':'+a.kind+':'+a.at:'';if(key&&key!==lastStageAward){const el=root.querySelector('.stage-winner');el?.classList.add('award-reveal');sparkBurst(el,12)}lastStageAward=key}
  async function keepAwake(){if(!navigator.wakeLock||wake||document.hidden||mode!=='host')return;try{wake=await navigator.wakeLock.request('screen');wake.addEventListener('release',()=>{wake=null})}catch{}}
  function releaseAwake(){if(wake){wake.release().catch(()=>{});wake=null}}
  function audioReady(){if(!(mode==='player'?playerSound:sound))return;try{audio=audio||new (window.AudioContext||window.webkitAudioContext)();if(audio.state==='suspended')audio.resume().catch(()=>{})}catch{}}

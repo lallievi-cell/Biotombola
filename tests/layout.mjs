@@ -244,6 +244,9 @@ try{
   await qrPage.waitForFunction(()=>[...document.querySelectorAll('#stageqr canvas,#stageqr img')].some(el=>el.tagName==='CANVAS'?el.width>0:el.complete&&el.naturalWidth>0));
   assert.equal(await qrPage.locator('.stage-join .roomcode').innerText(),'ABCDEFGH');
   await check(qrPage,'stage-invite-1280x720',['#stageqr','.stage-join .roomcode','.stage-poster-copy']);
+  const poster=await qrPage.locator('.stage-poster-copy').boundingBox(),posterArt=await qrPage.locator('.stage-poster-copy img').boundingBox();
+  assert.ok(posterArt.width>=poster.width-2&&posterArt.height>=poster.height-2,'projector invitation full-bleed artwork');
+  assert.equal(await qrPage.locator('.stage-poster-copy img').evaluate(el=>el.complete&&el.naturalWidth>=960),true);
   await qrPage.close();
   // Offline app shell: first load is online, subsequent navigation is cached.
   const offline=await browser.newContext({viewport:{width:390,height:844}});
