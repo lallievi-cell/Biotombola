@@ -58,6 +58,7 @@ try{
     assert.ok(art.width>=poster.width-1&&art.height>=poster.height-1,'full-bleed key art');
     await page.locator('#showRules').click();
     assert.equal(await page.locator('.help-dialog').isVisible(),true);
+    assert.match(await page.locator('.dialog-head').evaluate(el=>getComputedStyle(el,'::after').backgroundImage),/ui-divider\.webp/);
     assert.equal(await page.locator('.launch-shell').evaluate(el=>el.inert),true);
     assert.equal(await page.locator('#closeHelp').evaluate(el=>document.activeElement===el),true);
     await page.keyboard.press('Tab');
@@ -191,6 +192,7 @@ try{
     await check(page,'player-win-'+w+'x'+h,['#toast','#viewAward','#dismissAward','.player-nav']);
     await page.locator('#viewAward').click();
     assert.equal(await page.locator('.personal-award').isVisible(),true);
+    assert.match(await page.locator('.personal-award').evaluate(el=>getComputedStyle(el).backgroundImage),/ticket-stock\.svg/);
     assert.equal(await page.locator('#toast.show').count(),0);
     await page.locator('[data-nav="player:cards"]').click();
     assert.equal(await page.locator('[data-card="2"]').getAttribute('aria-pressed'),'true');
