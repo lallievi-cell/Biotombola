@@ -117,7 +117,7 @@ try{
     await page.goto(base+'?screen=ABCDEFGH');
     if(rasterBallAvailable){await page.waitForFunction(()=>document.body.classList.contains('has-raster-ball'));assert.equal(await page.locator('.ball').innerText(),'37');assert.match(await page.locator('.ball').evaluate(el=>getComputedStyle(el).backgroundImage),/biotombola-ball\.webp/);}
     await page.waitForFunction(()=>{const img=document.querySelector('img[data-science="monitor"]');return img?.complete&&img.naturalWidth===96&&img.currentSrc.endsWith('/science-monitor.webp')});
-    for(const [number,category,width] of [[36,'reactor',112],[5,'liquid',96]]){
+    for(const [number,category,width] of [[36,'reactor',112],[5,'liquid',96],[13,'quality',96],[25,'assay',96],[14,'team',96]]){
       await page.evaluate(number=>{const k='biotombola:screen:ABCDEFGH',p=JSON.parse(localStorage.getItem(k));p.drawn=[2,4,8,number];localStorage.setItem(k,JSON.stringify(p));window.dispatchEvent(new StorageEvent('storage',{key:k}));},number);
       await page.waitForFunction(({category,width})=>{const img=document.querySelector('img[data-science="'+category+'"]');return img?.complete&&img.naturalWidth===width&&img.currentSrc.endsWith('/science-'+category+'.webp')},{category,width});
       assert.equal(await page.locator('.ball').innerText(),String(number));
